@@ -47,27 +47,34 @@ fn _propre(texte) = replace(replace(replace(texte "\\" "") "%" "%%") "@" "\\@")
 
 # Tout est dessiné deux fois plus grand, puis réduit : les lettres tombent alors à leur place
 # exacte (ImageMagick arrondit l'avance de chacune au pixel).
-fn _mesure(commande police taille texte)
-  rendu = run([commande "-font" police "-pointsize" text(taille * 2) "label:{_propre(texte)}" "-format" "%w" "info:"])?
-  Ok(parse_int(trim(rendu))? // 2)
+fn _mesure(commande police taille texte espace)
+  rendu = run([commande "-font" police "-pointsize" text(taille * 2) "-kerning" text(espace * 2) "label:{_propre(texte)}" "-format" "%w" "info:"])?
+  Ok(parse_int(trim(rendu))? / 2)
 end
 
 ## La taille (et le texte, raccourci s'il le faut) qui tient dans la place donnée.
 fn _tenir(commande police taille minimum place texte)
-  reel = _mesure(commande police taille texte)?
+  reel = _mesure(commande police taille texte 0)?
   if reel <= place then return Ok([taille texte])
-  juste = taille * place // reel
+  juste = floor(taille * place / reel)
   if juste >= minimum then return Ok([juste texte])
   mots = split(trim_end(replace(texte "…" "")) " ")
   if len(mots) < 3 then return Ok([minimum texte])
   _tenir(commande police taille minimum place join(take(mots len(mots) - 1) " ") + "…")
 end
 
-# Un texte posé sur sa ligne de base. La hauteur d'Inter au-dessus d'elle est de 0,96875.
-fn _texte(police taille couleur ancre x base contenu espace) = [
-  "-font" police "-pointsize" text(taille * 2) "-fill" couleur "-kerning" text(espace * 2) "-gravity" ancre
-  "-annotate" "+{x * 2}+{round((base - taille * 0.96875) * 2)}" _propre(contenu)
+# Un texte posé sur sa ligne de base. Sans « gravity », car les versions d'ImageMagick ne
+# mesurent pas toutes pareil la hauteur d'un texte.
+fn _texte(police taille couleur x base contenu espace) = [
+  "-font" police "-pointsize" text(taille * 2) "-fill" couleur "-kerning" text(espace * 2) "-gravity" "None"
+  "-annotate" "+{x * 2}+{base * 2}" _propre(contenu)
 ]
+
+## Le même, au milieu de l'image, décalé de `x` pixels.
+fn _centre(commande police taille couleur x base contenu espace)
+  largeur_texte = _mesure(commande police taille contenu espace)?
+  Ok(_texte(police taille couleur 540 + x - largeur_texte / 2 base contenu espace))
+end
 
 fn _rectangle(couleur x y x2 y2 rayon) = do
   coins = "{x * 2},{y * 2} {x2 * 2 - 1},{y2 * 2 - 1}"
@@ -80,8 +87,8 @@ fn _chiffre(i valeur libelle couleur y) = do
     .._rectangle("#ffffff" x y x + 228 y + 132 14)
     .._rectangle("#ffffff" x y x + 20 y + 132 0)
     .._rectangle(couleur x y x + 6 y + 132 0)
-    .._texte(gras 48 encre "NorthWest" x + 24 y + 66 nombre(valeur) 0)
-    .._texte(normal 24 encre "NorthWest" x + 24 y + 105 libelle 0)
+    .._texte(gras 48 encre x + 24 y + 66 nombre(valeur) 0)
+    .._texte(normal 24 encre x + 24 y + 105 libelle 0)
   ]
 end
 
@@ -94,13 +101,17 @@ fn _chiffres(r y) = [
 ]
 
 ## Le logo, le trait, le surtitre et l'accroche, `y` pixels sous le haut de l'image.
-fn _entete(r taille phrase y) = [
-  "(" "outil/logo.png" "-resize" "184x184" ")" "-gravity" "NorthWest" "-geometry" "+128+{119 + y * 2}" "-composite"
-  .._texte(gras 43 encre "NorthWest" 180 122 + y "ARTEON" 9.6)
-  .._rectangle(trait 0 186 + y 1080 188 + y 0)
-  .._texte(gras 23 bleu "North" 1 241 + y upper(r.surtitre) 4.86)
-  .._texte(gras taille encre "North" 0 303 + y phrase 0)
-]
+fn _entete(commande r taille phrase y)
+  surtitre = _centre(commande gras 23 bleu 1 241 + y upper(r.surtitre) 4.86)?
+  titre = _centre(commande gras taille encre 0 303 + y phrase 0)?
+  Ok([
+    "(" "outil/logo.png" "-resize" "184x184" ")" "-gravity" "NorthWest" "-geometry" "+128+{119 + y * 2}" "-composite"
+    .._texte(gras 43 encre 180 122 + y "ARTEON" 9.6)
+    .._rectangle(trait 0 186 + y 1080 188 + y 0)
+    ..surtitre
+    ..titre
+  ])
+end
 
 ## Une carte blanche et son ombre, dans une image haute de `h` pixels.
 fn _carte(x y x2 y2 h) = [
@@ -135,12 +146,12 @@ fn dessiner(o source sortie)
 
   run([
     commande "-size" "2160x2700" "xc:{fond}"
-    .._entete(reglages taille_accroche phrase 0)
+    .._entete(commande reglages taille_accroche phrase 0)?
     .._carte(gauche haut_carte droite + 1 bas_carte 1350)
     "(" source "-auto-orient" "-colorspace" "sRGB" "-strip" "-resize" "{l * 2}x{h * 2}^" "-gravity" "center" "-extent" "{l * 2}x{h * 2}" ")"
     "-gravity" "NorthWest" "-geometry" "+{1080 - l}+{(haut_carte + bord - 1) * 2}" "-composite"
-    .._texte(gras taille_titre encre "NorthWest" 540 - largeur // 2 bas_carte - 73 titre 0)
-    .._texte(normal taille_cartel gris "NorthWest" 540 - largeur // 2 bas_carte - 34 detail 0)
+    .._texte(gras taille_titre encre 540 - largeur // 2 bas_carte - 73 titre 0)
+    .._texte(normal taille_cartel gris 540 - largeur // 2 bas_carte - 34 detail 0)
     .._chiffres(reglages 1145)
     .._jpeg("1080x1350" sortie)
   ] {seconds: 60})
@@ -173,11 +184,11 @@ fn story(oeuvres sortie)
   [t2 ligne2] = _tenir(commande normal 26 18 904 join(drop(noms moitie) " · "))?
   run([
     commande "-size" "2160x3840" "xc:{fond}"
-    .._entete(reglages 54 "Sept œuvres." 190)
+    .._entete(commande reglages 54 "Sept œuvres." 190)?
     .._carte(60 527 1020 1430 1920)
     ..images
-    .._texte(normal min(t1 t2) gris "North" 0 1364 ligne1 0)
-    .._texte(normal min(t1 t2) gris "North" 0 1400 ligne2 0)
+    .._centre(commande normal min(t1 t2) gris 0 1364 ligne1 0)?
+    .._centre(commande normal min(t1 t2) gris 0 1400 ligne2 0)?
     .._chiffres(reglages 1460)
     .._jpeg("1080x1920" sortie)
   ] {seconds: 60})
