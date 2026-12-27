@@ -1,0 +1,82 @@
+# Le site d'ARTEON 7, écrit en Rythme et servi par Facile, en trois langues.
+#   facile dev site        http://localhost:3000
+# Publié sur GitHub Pages en fichiers statiques : exporter.ry.
+
+use commun
+use style
+use accueil
+use pages
+
+chemins = [["/" accueil.page_accueil] ["/legal" pages.mentions] ["/privacy" pages.vie_privee] ["/credits" pages.credits]]
+
+fn _code(chemin) = if starts_with(chemin "/en") then "en" else if starts_with(chemin "/es") then "es" else "fr"
+
+## La même application dans chaque langue : un seul `id`.
+fn _application(lang) = do
+  t = commun.parle(lang)
+  icone = fn(nom taille usage) = {src: "/static/img/{nom}.png" sizes: "{taille}x{taille}" type: "image/png" purpose: usage}
+  l = fn(chemin) = commun.lien(lang chemin)
+  {
+    id: "/"
+    name: "ARTEON 7"
+    short_name: "ARTEON 7"
+    description: t("Sept œuvres au hasard, publiées sur Instagram." "Seven random artworks, posted on Instagram." "Siete obras al azar, publicadas en Instagram.")
+    lang: lang
+    dir: "ltr"
+    start_url: l("/")
+    scope: "/"
+    display: "standalone"
+    orientation: "any"
+    background_color: "#1d3f8f"
+    theme_color: "#1d3f8f"
+    categories: ["photo" "social" "education"]
+    icons: [icone("icone-192" 192 "any") icone("icone-512" 512 "any") icone("icone-maskable-512" 512 "maskable") icone("apple-touch-icon" 180 "any")]
+    shortcuts: [
+      {name: t("Le tirage" "The draw" "El sorteo") url: l("/") + "#tirage" icons: [icone("icone-192" 192 "any")]}
+      {name: t("Au téléphone" "On your phone" "En el móvil") url: l("/") + "#telephone" icons: [icone("icone-192" 192 "any")]}
+      {name: t("Crédits des œuvres" "Artwork credits" "Créditos de las obras") url: l("/credits") icons: [icone("icone-192" 192 "any")]}
+    ]
+    screenshots: [
+      {src: "/static/img/capture-telephone-{lang}.webp" sizes: "780x1688" type: "image/webp" form_factor: "narrow" label: t("L'accueil sur un téléphone" "The home page on a phone" "El inicio en un móvil")}
+      {src: "/static/img/capture-ordinateur-{lang}.webp" sizes: "1280x800" type: "image/webp" form_factor: "wide" label: t("L'accueil sur un ordinateur" "The home page on a computer" "El inicio en un ordenador")}
+    ]
+  }
+end
+
+fn _manifeste(lang) = fn(_) = json(_application(lang)) |> with_header("content-type" "application/manifest+json")
+
+fn robots(_) = "User-agent: *\nAllow: /\nSitemap: {commun.site_url}/sitemap.xml\n"
+
+fn sitemap(_) = do
+  adresse = fn(code chemin) = commun.site_url + commun.lien(code chemin)
+  autres = fn(chemin) = commun.langues |> map(fn([code _]) = "<xhtml:link rel=\"alternate\" hreflang=\"{code}\" href=\"{adresse(code chemin)}\"/>") |> join("")
+  urls = chemins |> flat_map(fn([chemin _]) = commun.langues |> map(fn([code _]) = "<url><loc>{adresse(code chemin)}</loc>{autres(chemin)}</url>"))
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n{join(urls "\n")}\n</urlset>\n"
+    |> with_header("content-type" "application/xml")
+end
+
+fn _pages(application) = commun.langues
+  |> flat_map(fn([lang _]) = chemins |> map(fn([chemin vue]) = [lang chemin vue]))
+  |> fold(application fn(suite [lang chemin vue]) = suite |> on_get(if chemin == "/" and lang != "fr" then "/{lang}" else commun.lien(lang chemin) fn(_) = vue(lang)))
+
+app("ARTEON 7")
+  |> settings({lang: "fr"})
+  |> _pages
+  |> on_get("/site.css" fn(_) = style.feuille |> with_header("content-type" "text/css; charset=utf-8"))
+  |> on_get("/robots.txt" robots)
+  |> on_get("/sitemap.xml" sitemap)
+  |> on_get("/en/manifest.webmanifest" _manifeste("en"))
+  |> on_get("/es/manifest.webmanifest" _manifeste("es"))
+  |> on_get("/offline" fn(_) = pages.hors_ligne())
+  |> pwa({
+    .._application("fr")
+    offline: "/offline"
+    precache: [
+      "/site.css" "/static/polices/inter.woff2" "/static/img/logo.webp" "/static/img/icone.svg"
+      ..(commun.langues |> flat_map(fn([lang _]) = chemins |> map(fn([chemin _]) = commun.lien(lang chemin))))
+      ..(commun.oeuvres |> map(commun.image))
+    ]
+  })
+  |> on_get("/health" fn(_) = {status: "ok"})
+  |> not_found(fn(req) = pages.introuvable(_code(req.path)))
+  |> assets("/static" "public")

@@ -1,13 +1,6 @@
-# Ce que l'outil et le site produisent.
+# Ce que l’outil et le site produisent.
 /publications/
 /ARTEON/
 /dist/
-/catalogue.json
 data/
-# Swift et Xcode.
-ios/.build/
-ios/build/
-ios/*.xcodeproj
-ios/*-Info.plist
-ios/Package.resolved
 .DS_Store

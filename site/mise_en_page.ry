@@ -1,0 +1,173 @@
+# Le cadre de chaque page : la tête, l'en-tête, la barre du bas et le pied de page.
+
+use commun
+use icones
+
+## Les langues : la page où l'on est, dans chacune.
+fn _langues(lang actuel classe entiere) = nav({class: classe "aria-label": commun.parle(lang)("Langue" "Language" "Idioma")}
+  (commun.langues |> map(fn([code nom]) = a({
+    href: commun.lien(code actuel)
+    hreflang: code
+    lang: code
+    "aria-label": nom
+    "aria-current": if code == lang then "true" else ()
+  } [if entiere then nom else upper(code)]))))
+
+fn _marque(lang) = a({class: "marque" href: commun.lien(lang "/") "aria-label": commun.parle(lang)("ARTEON, accueil" "ARTEON, home" "ARTEON, inicio")} [
+  img({src: "/static/img/logo.webp" alt: "" width: 192 height: 192})
+  "ARTEON"
+])
+
+fn _sections(lang) = do
+  t = commun.parle(lang)
+  accueil = commun.lien(lang "/")
+  [
+    [t("Le tirage" "The draw" "El sorteo") accueil + "#tirage"]
+    [t("Les étapes" "The steps" "Los pasos") accueil + "#etapes"]
+    [t("Au téléphone" "On your phone" "En el móvil") accueil + "#telephone"]
+    [t("Installer" "Install" "Instalar") accueil + "#installer"]
+    [t("Questions" "Questions" "Preguntas") accueil + "#questions"]
+  ]
+end
+
+fn _entete(lang actuel) = header({class: "entete"} [
+  div({class: "large"} [
+    _marque(lang)
+    nav({class: "liens" "aria-label": commun.parle(lang)("Navigation" "Navigation" "Navegación")} (_sections(lang) |> map(fn([nom href]) = a({href} [nom]))))
+    _langues(lang actuel "langues" false)
+  ])
+  div({class: "progres" "aria-hidden": "true"})
+])
+
+fn _barre(lang) = do
+  t = commun.parle(lang)
+  accueil = commun.lien(lang "/")
+  onglet = fn(ancre icone nom) = a({href: accueil + ancre} [icone nom])
+  nav({class: "barre" "aria-label": t("Navigation rapide" "Quick navigation" "Navegación rápida")} [
+    onglet("" icones.maison t("Accueil" "Home" "Inicio"))
+    onglet("#etapes" icones.etapes t("Étapes" "Steps" "Pasos"))
+    onglet("#tirage" span("7") t("Tirage" "Draw" "Sorteo"))
+    onglet("#telephone" icones.telephone t("Mobile" "Phone" "Móvil"))
+    onglet("#questions" icones.question t("Aide" "Help" "Ayuda"))
+  ])
+end
+
+fn _colonne(titre liens) = nav({"aria-label": titre} [
+  h2([titre])
+  ul(liens |> map(fn([nom href]) = li([a({href rel: "noopener"} [nom])])))
+])
+
+fn _pied(lang actuel) = do
+  t = commun.parle(lang)
+  l = fn(chemin) = commun.lien(lang chemin)
+  [tirer etapes mobile installer questions] = _sections(lang)
+  footer({class: "pied"} [
+    div({class: "pied-soleil" "aria-hidden": "true"})
+    div({class: "large"} [
+      div({class: "pied-haut"} [
+        div([
+          _marque(lang)
+          p([t(
+            "Sept œuvres tirées au hasard dans le musée ARTEON, publiées sur Instagram avec leur description et leur artiste."
+            "Seven works drawn at random from the ARTEON museum, posted on Instagram with their description and their artist."
+            "Siete obras elegidas al azar en el museo ARTEON, publicadas en Instagram con su descripción y su artista."
+          )])
+          div({class: "reseaux"} [
+            a({href: commun.instagram rel: "noopener" "aria-label": "Instagram, arteon.virtuel"} [icones.instagram])
+            a({href: commun.depot rel: "noopener" "aria-label": "GitHub"} [icones.github])
+            a({href: commun.depot + "/commits/master.atom" rel: "noopener" "aria-label": t("Flux des nouveautés" "News feed" "Canal de novedades")} [icones.rss])
+          ])
+        ])
+        div({class: "pied-appel"} [
+          h3([t("Une nouvelle série ?" "A new series?" "¿Una nueva serie?")])
+          p([t(
+            "Sur la page GitHub de l'outil, touchez « Run workflow » : sept œuvres partent sur le compte."
+            "On the tool's GitHub page, tap “Run workflow”: seven works go out to the account."
+            "En la página de GitHub de la herramienta, toque «Run workflow»: siete obras salen hacia la cuenta."
+          )])
+          a({class: "bouton plein" href: commun.publier rel: "noopener"} [t("Lancer une publication" "Start a post" "Lanzar una publicación") icones.fleche])
+        ])
+      ])
+      div({class: "colonnes"} [
+        _colonne("ARTEON 7" [tirer etapes mobile installer questions])
+        _colonne(t("L'outil" "The tool" "La herramienta") [
+          [t("Publier" "Post" "Publicar") commun.publier]
+          [t("Mode d'emploi" "User guide" "Guía de uso") commun.depot + "#readme"]
+          [t("Dernières exécutions" "Latest runs" "Últimas ejecuciones") commun.depot + "/actions"]
+          [t("Code source" "Source code" "Código fuente") commun.depot]
+          [t("Signaler un problème" "Report an issue" "Informar de un problema") commun.depot + "/issues"]
+        ])
+        _colonne(t("Le musée" "The museum" "El museo") [
+          ["Instagram" commun.instagram]
+          [t("Le projet ARTEON" "The ARTEON project" "El proyecto ARTEON") commun.musee]
+          [t("Les expositions" "The exhibitions" "Las exposiciones") commun.musee + "/tree/master/expositions"]
+        ])
+        _colonne(t("Fait avec" "Made with" "Hecho con") [
+          ["Rythme" "https://maxlestage.github.io/Rythme/"]
+          ["Facile" "https://maxlestage.github.io/Facile/"]
+          ["Inter" "https://rsms.me/inter/"]
+        ])
+        _colonne(t("Du même auteur" "By the same author" "Del mismo autor") [
+          ["FERRO" "https://maxlestage.github.io/FERRO/"]
+          ["RYVEX" "https://maxlestage.github.io/RYVEX/"]
+          ["VYRON" "https://maxlestage.github.io/VYRON/"]
+          ["HOSTRIX" "https://maxlestage.github.io/HOSTRIX/"]
+          ["RUNIX" "https://maxlestage.github.io/RUNIX/"]
+        ])
+        _colonne(t("Informations" "Information" "Información") [
+          [t("Mentions légales" "Legal notice" "Aviso legal") l("/legal")]
+          [t("Confidentialité" "Privacy" "Privacidad") l("/privacy")]
+          [t("Crédits des œuvres" "Artwork credits" "Créditos de las obras") l("/credits")]
+          [t("Licence" "Licence" "Licencia") commun.depot + "/blob/master/LICENSE"]
+          [t("Plan du site" "Sitemap" "Mapa del sitio") "/sitemap.xml"]
+        ])
+      ])
+      _langues(lang actuel "pied-langues" true)
+      div({class: "geant" "aria-hidden": "true"} (chars("ARTEON") |> enumerate |> map(fn([i c]) = span({style: {"--i": i}} [c]))))
+      div({class: "pied-bas"} [
+        div([
+          p(["© 2026 Maxime Nathan Lestage. " t("Tous droits réservés." "All rights reserved." "Todos los derechos reservados.")])
+          p([t(
+            "Projet indépendant, sans lien avec Instagram, Meta ou GitHub."
+            "Independent project, not affiliated with Instagram, Meta or GitHub."
+            "Proyecto independiente, sin relación con Instagram, Meta ni GitHub."
+          )])
+        ])
+        label({class: "pause"} [h("input" {type: "checkbox" id: "pause"}) t("Arrêter les animations" "Stop the animations" "Detener las animaciones")])
+        a({class: "bouton leger" href: "#haut"} [icones.haut t("Haut de page" "Back to top" "Volver arriba")])
+      ])
+    ])
+  ])
+end
+
+## Une page entière. `infos` : `{titre description statut json_ld}`.
+fn document(lang actuel infos contenu) = page({
+  lang: lang
+  title: infos.titre
+  description: infos.description
+  status: infos.statut
+  json_ld: infos.json_ld
+  url: commun.site_url + commun.lien(lang actuel)
+  image: "{commun.site_url}/static/img/partage.jpg"
+  site_name: "ARTEON 7"
+  locale: commun.parle(lang)("fr_FR" "en_GB" "es_ES")
+  theme_color: "#1d3f8f"
+  icon: "/static/img/icone.svg"
+  manifest: commun.lien(lang "/manifest.webmanifest")
+  alternates: {
+    fr: commun.site_url + actuel
+    en: commun.site_url + commun.lien("en" actuel)
+    es: commun.site_url + commun.lien("es" actuel)
+    "x-default": commun.site_url + actuel
+  }
+  css: ["/site.css"]
+  preload: ["/static/polices/inter.woff2"]
+  base_css: false
+} [
+  a({class: "aller" href: "#contenu"} [commun.parle(lang)("Aller au contenu" "Skip to content" "Ir al contenido")])
+  span({id: "haut"})
+  _entete(lang actuel)
+  main({id: "contenu"} contenu)
+  _pied(lang actuel)
+  _barre(lang)
+])

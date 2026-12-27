@@ -1,0 +1,84 @@
+# Écrit le site en fichiers, pour GitHub Pages : les pages dans les trois langues, les
+# îlots, le service worker, les manifestes. À lancer depuis la racine du dépôt.
+#
+#   rythme site/exporter.ry [dossier]        (dist par défaut)
+#
+# BASE est le chemin du site chez son hébergeur (/ARTEON-Instagram-Tool sur Pages) : il est
+# ajouté devant toutes les adresses. SITE_URL est l'adresse entière.
+
+base = unwrap_or(env("BASE") "/ARTEON-Instagram-Tool")
+adresse = unwrap_or(env("SITE_URL") "https://maxlestage.github.io{base}")
+port = random(20000 40000)
+serveur = "http://localhost:{port}"
+
+async fn _servir() = run(["timeout" "30" "env" "PORT={port}" "SITE_URL={adresse}" "facile" "serve" "site"] {seconds: 40})
+
+fn _attendre()
+  for _ in 1..100 do
+    if is_ok(run(["curl" "-fs" "{serveur}/health"])) then return Ok(true)
+    sleep(0.1)
+  end
+  Err("le site ne démarre pas : facile serve site")
+end
+
+## Une adresse du serveur, dans un fichier.
+fn _garder(dossier chemin fichier options)
+  cible = "{dossier}/{fichier}"
+  parties = split(cible "/")
+  create_folder(join(take(parties len(parties) - 1) "/"))?
+  run(["curl" "-s" ..options "-o" cible "{serveur}{chemin}"])
+end
+
+racines = "static|_facile|en|es|legal|privacy|credits|offline|site\\.css|sw\\.js|sitemap\\.xml|robots\\.txt|manifest\\.webmanifest"
+
+## Ajoute BASE devant les adresses du site, dans le HTML, le CSS, le JavaScript et les
+## composants. Une adresse suit toujours un guillemet ou une parenthèse.
+fn prefixer(texte) = texte
+  |> replace_all("([\"'`(]|&quot;)/({racines})([/\"'`?#)&])" "$1{base}/$2$3")
+  |> replace_all("((?:href|src|\"id\"|\"url\"|\"scope\"|\"start_url\")(?:=|\": ?|:))\"/([\"#])" "$1\"{base}/$2")
+  |> replace_all("([\\[,(])\"/\"" "$1\"{base}/\"")
+
+fn _fichiers(dossier) = unwrap(list_folder(dossier)) |> flat_map(fn(nom) = do
+  chemin = "{dossier}/{nom}"
+  if is_ok(list_folder(chemin)) then _fichiers(chemin) else [chemin]
+end)
+
+fn exporter(dossier)
+  run(["rm" "-rf" dossier])?
+  create_folder(dossier)?
+  copy_file("site/public" "{dossier}/static")?
+  _servir()
+  _attendre()?
+
+  for langue in ["" "/en" "/es"] do
+    _garder(dossier "{langue}/" "{langue}/index.html" ["-f"])?
+    for page in ["legal" "privacy" "credits"] do _garder(dossier "{langue}/{page}" "{langue}/{page}.html" ["-f"])? end
+    _garder(dossier "{langue}/manifest.webmanifest" "{langue}/manifest.webmanifest" ["-f"])?
+  end
+  _garder(dossier "/offline" "offline.html" ["-f"])?
+  _garder(dossier "/page-absente" "404.html" [])?
+  for fichier in ["site.css" "sw.js" "robots.txt" "sitemap.xml"] do _garder(dossier "/{fichier}" fichier ["-f"])? end
+  # Ce que le service worker garde contient tout ce dont les îlots ont besoin.
+  for chemin in unique(find_all(read_file("{dossier}/sw.js")? "/_facile/[^\"]+")) do _garder(dossier chemin chemin ["-f"])? end
+
+  for fichier in _fichiers(dossier) do
+    if any([".html" ".css" ".js" ".ry" ".webmanifest"] fn(e) = ends_with(fichier e)) then
+      write_file(fichier prefixer(read_file(fichier)?))?
+    end
+  end
+  write_file("{dossier}/.nojekyll" "")?
+  Ok("{len(_fichiers(dossier))} fichiers dans {dossier}, pour {adresse}")
+end
+
+fn principal() = match exporter(unwrap_or(first(args()) "dist"))
+  Ok(message) -> do
+    print(message)
+    exit(0)
+  end
+  Err(e) -> do
+    print_error("erreur : {e}")
+    exit(1)
+  end
+end
+
+principal()

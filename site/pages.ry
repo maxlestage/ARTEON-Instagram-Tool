@@ -1,0 +1,66 @@
+# Les pages de texte : mentions légales, confidentialité, crédits, page absente, hors ligne.
+
+use commun
+use mise_en_page
+use client/tirage
+
+fn _texte(lang chemin titre description blocs) = mise_en_page.document(lang chemin {titre: "{titre} · ARTEON 7" description: description statut: 200 json_ld: ()} [
+  section([article({class: "texte"} [h1([titre]) ..blocs])])
+])
+
+fn _bloc(titre texte) = div([h2([titre]) p([texte])])
+
+fn mentions(lang) = do
+  t = commun.parle(lang)
+  _texte(lang "/legal" t("Mentions légales" "Legal notice" "Aviso legal") t("Qui publie ce site, et où il est hébergé." "Who publishes this site, and where it is hosted." "Quién publica este sitio y dónde se aloja.") [
+    _bloc(t("Éditeur" "Publisher" "Editor") t("Ce site est édité par Maxime Nathan Lestage, à titre personnel." "This site is published by Maxime Nathan Lestage, in a personal capacity." "Este sitio lo publica Maxime Nathan Lestage, a título personal."))
+    _bloc(t("Hébergement" "Hosting" "Alojamiento") "GitHub Pages, GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA.")
+    _bloc(t("Contact" "Contact" "Contacto") t("Par une demande (« issue ») sur le dépôt GitHub de l'outil, ou par message au compte Instagram arteon.virtuel." "By opening an issue on the tool's GitHub repository, or by message to the arteon.virtuel Instagram account." "Con una solicitud («issue») en el repositorio de GitHub de la herramienta, o por mensaje a la cuenta de Instagram arteon.virtuel."))
+    _bloc(t("Droits" "Rights" "Derechos") t("Le code et les textes sont protégés : voir la licence du dépôt. Les œuvres montrées sont dans le domaine public ; leurs photographies sont citées dans les crédits." "The code and the texts are protected: see the repository's licence. The works shown are in the public domain; their photographs are credited on the credits page." "El código y los textos están protegidos: véase la licencia del repositorio. Las obras mostradas son de dominio público; sus fotografías se citan en los créditos."))
+    _bloc(t("Marques" "Trademarks" "Marcas") t("Instagram est une marque de Meta Platforms, Inc. Ce projet est indépendant et n'est ni affilié à Meta, ni approuvé par elle." "Instagram is a trademark of Meta Platforms, Inc. This project is independent, neither affiliated with nor endorsed by Meta." "Instagram es una marca de Meta Platforms, Inc. Este proyecto es independiente y no está afiliado a Meta ni avalado por ella."))
+  ])
+end
+
+fn vie_privee(lang) = do
+  t = commun.parle(lang)
+  _texte(lang "/privacy" t("Confidentialité" "Privacy" "Privacidad") t("Ce site ne mesure rien et ne garde rien sur vous." "This site measures nothing and keeps nothing about you." "Este sitio no mide nada ni guarda nada sobre usted.") [
+    _bloc(t("Aucune mesure" "No tracking" "Ningún seguimiento") t("Ni cookie, ni statistiques, ni publicité, ni police ou script venus d'un autre site." "No cookies, no analytics, no advertising, no font or script from another site." "Sin cookies, sin estadísticas, sin publicidad, sin fuentes ni scripts de otros sitios."))
+    _bloc(t("Le mode hors ligne" "Offline mode" "El modo sin conexión") t("Votre navigateur garde une copie des pages pour les ouvrir sans réseau. Elle reste sur votre appareil et s'efface avec les données du site." "Your browser keeps a copy of the pages to open them without a network. It stays on your device and is erased with the site's data." "Su navegador guarda una copia de las páginas para abrirlas sin red. Permanece en su dispositivo y se borra con los datos del sitio."))
+    _bloc(t("L'hébergeur" "The host" "El alojamiento") t("GitHub peut enregistrer l'adresse IP des visiteurs, pour la sécurité de son service." "GitHub may record visitors' IP addresses, for the security of its service." "GitHub puede registrar la dirección IP de los visitantes, por la seguridad de su servicio."))
+    _bloc(t("L'outil" "The tool" "La herramienta") t("Le jeton d'Instagram est rangé dans les secrets chiffrés du dépôt GitHub. Ce site n'y a pas accès." "The Instagram token is kept in the GitHub repository's encrypted secrets. This site has no access to it." "El token de Instagram se guarda en los secretos cifrados del repositorio de GitHub. Este sitio no tiene acceso a él."))
+  ])
+end
+
+fn credits(lang) = do
+  t = commun.parle(lang)
+  libre = t("Domaine public" "Public domain" "Dominio público")
+  _texte(lang "/credits" t("Crédits des œuvres" "Artwork credits" "Créditos de las obras") t("Les œuvres montrées sur ce site, et leurs photographies." "The works shown on this site, and their photographs." "Las obras mostradas en este sitio y sus fotografías.") [
+    p([t("Voici les œuvres montrées sur ce site. Toutes viennent des expositions d'ARTEON." "Here are the works shown on this site. All come from ARTEON's exhibitions." "Estas son las obras mostradas en este sitio. Todas proceden de las exposiciones de ARTEON.")])
+    ul({class: "credits" style: {"list-style": "none" padding: 0}} (commun.oeuvres |> map(fn(o) = li([
+      img({src: commun.image(o) alt: "" width: o.largeur height: o.hauteur loading: "lazy"})
+      div([
+        strong([o[lang].titre]) br() o[lang].artiste br() o[lang].collection br()
+        if o.credit == "" then (if o.licence == "CC0" then "CC0" else libre) else "📷 {o.credit}{if o.licence == "" then "" else " · {o.licence}"}"
+      ])
+    ]))))
+    _bloc(t("Caractères" "Typeface" "Tipografía") t("Inter, de Rasmus Andersson, sous licence SIL Open Font." "Inter, by Rasmus Andersson, under the SIL Open Font License." "Inter, de Rasmus Andersson, con licencia SIL Open Font."))
+  ])
+end
+
+fn _perdu(lang chemin statut titre texte) = mise_en_page.document(lang chemin {titre: "{titre} · ARTEON 7" description: texte statut: statut json_ld: ()} [
+  section({class: "perdu"} [
+    div({"aria-hidden": "true"} [tirage.affiche(commun.affiche(commun.oeuvres[11]) commun.reglages.surtitre commun.chiffres)])
+    h1([titre])
+    p([texte])
+    a({class: "bouton plein" href: commun.lien(lang "/")} [commun.parle(lang)("Revenir à l'accueil" "Back to the home page" "Volver al inicio")])
+  ])
+])
+
+fn introuvable(lang) = do
+  t = commun.parle(lang)
+  _perdu(lang "/" 404 t("Ce cadre est vide" "This frame is empty" "Este marco está vacío") t("La page demandée n'existe pas, ou plus." "The page you asked for does not exist, or no longer does." "La página solicitada no existe, o ya no existe."))
+end
+
+## Une seule page pour les trois langues : le navigateur la montre à la place de celle qui manque.
+fn hors_ligne() = _perdu("fr" "/" 200 "Hors ligne · Offline · Sin conexión"
+  "Cette page attend le retour du réseau. This page is waiting for the network. Esta página espera a que vuelva la red.")

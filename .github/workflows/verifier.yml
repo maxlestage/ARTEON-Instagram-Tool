@@ -1,0 +1,73 @@
+# À chaque envoi sur une branche : les tests de l'outil et du site. Si tout passe, la
+# branche est fusionnée dans master toute seule, et le site est publié.
+
+name: Vérifier et fusionner
+
+on:
+  push:
+    branches: ["**", "!master", "!publications", "!apercu"]
+  workflow_dispatch:
+
+concurrency:
+  group: verifier-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  RYTHME_LANG: fr
+
+jobs:
+  outil:
+    name: L'outil
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/rythme
+        with:
+          images: true
+      - run: rythme check outil/arteon.ry
+      - run: rythme test outil/tests/outil_test.ry
+
+  site:
+    name: Le site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/rythme
+      - run: facile check site
+      - run: facile test site
+      - run: rythme site/exporter.ry dist
+
+  fusionner:
+    name: Fusionner dans master
+    needs: [outil, site]
+    if: github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCHE: ${{ github.ref_name }}
+      MASTER: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout "$MASTER"
+          if git merge-base --is-ancestor "$GITHUB_SHA" HEAD; then
+            echo "Déjà dans $MASTER."
+            exit 0
+          fi
+          git merge --ff "$GITHUB_SHA" -m "Fusion de $BRANCHE"
+          git push origin "$MASTER"
+          # Un envoi fait par un workflow n'en lance pas d'autre : le site est demandé ici.
+          gh workflow run site.yml --ref "$MASTER"

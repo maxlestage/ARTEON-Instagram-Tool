@@ -1,4 +1,7 @@
-# Ce que toutes les pages partagent : les langues, les liens, les œuvres montrées.
+# Ce que toutes les pages partagent : les langues, les liens, les œuvres et l'affiche,
+# c'est-à-dire l'image que l'outil publie, redessinée en HTML.
+
+use ../outil/cartes
 
 langues = [["fr" "Français"] ["en" "English"] ["es" "Español"]]
 
@@ -8,22 +11,51 @@ site_url = unwrap_or(env("SITE_URL") "http://localhost:3000")
 depot = "https://github.com/maxlestage/ARTEON-Instagram-Tool"
 musee = "https://github.com/maxlestage/ARTEON"
 instagram = "https://www.instagram.com/arteon.virtuel/"
+## La page de GitHub où le bouton « Run workflow » lance une publication.
+publier = depot + "/actions/workflows/publier.yml"
 
 ## Un texte dans les trois langues, côte à côte : t = parle("en") ; t("Accueil" "Home" "Inicio").
 fn parle(lang) = match lang
   "en" -> fn(_ en _) = en
   "es" -> fn(_ _ es) = es
-  _ -> fn(fr _ _) = fr
+  _ -> fn(fr _ _) = if type_of(fr) == "Text" then _insecable(fr) else fr
 end
+
+## La typographie française : pas de retour à la ligne avant « : », « ? », « ! », « ; » et « » ».
+fn _insecable(texte) = [["« " "«\u{a0}"] [" »" "\u{a0}»"] [" :" "\u{a0}:"] [" ?" "\u{a0}?"] [" !" "\u{a0}!"] [" ;" "\u{a0};"]]
+  |> fold(texte fn(t [avant apres]) = replace(t avant apres))
 
 ## Une page dans une langue : le français est à la racine.
 fn lien(lang chemin) = if lang == "fr" then chemin else "/{lang}{chemin}"
 
 oeuvres = unwrap(and_then(read_file("donnees/oeuvres.json") parse_json))
 
+## Les réglages de l'image publiée, les mêmes que ceux de l'outil.
+reglages = unwrap(and_then(read_file("../outil/publication.json") parse_json))
+
 fn image(o) = "/static/oeuvres/{o.image}"
 
-## La photographie d'une œuvre, dans son cadre.
-fn cadre(o lang classe) = span({class: "cadre {classe}"} [
-  img({src: image(o) width: o.largeur height: o.hauteur alt: "{o[lang].titre}, {o[lang].artiste}" loading: "lazy" decoding: "async"})
-])
+## Le texte d'une affiche, et la taille de chaque ligne pour qu'elle tienne (en pixels de
+## l'image publiée, large de 1080).
+fn affiche(o) = do
+  accroche = cartes.accroche(reglages.accroche o.fr.titre)
+  auteur = [o.fr.artiste o.fr.annee] |> filter(fn(t) = t != "") |> join(", ")
+  detail = [auteur o.fr.collection] |> filter(fn(t) = t != "") |> join(" · ")
+  taille = fn(texte pleine place) = min(pleine round(place / (0.51 * len(texte)) 1))
+  {
+    image: image(o)
+    largeur: o.largeur
+    hauteur: o.hauteur
+    accroche: accroche
+    titre: o.fr.titre
+    detail: detail
+    tailles: [taille(accroche 54 1000) taille(o.fr.titre 34 800) taille(detail 24 800)]
+  }
+end
+
+chiffres = [
+  [cartes.nombre(reglages.expositions) "expositions"]
+  [cartes.nombre(reglages.oeuvres) "œuvres"]
+  [cartes.nombre(reglages.artistes) "artistes"]
+  [cartes.nombre(reglages.salles) "salles en 3D"]
+]

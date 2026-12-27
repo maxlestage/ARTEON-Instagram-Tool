@@ -1,0 +1,59 @@
+# Ce que chaque page doit montrer, et l'application que le site installe.
+#   facile test site
+
+accueils = [["fr" "/"] ["en" "/en/"] ["es" "/es/"]]
+
+test "toutes les pages existent dans les trois langues, avec un pied de page complet"
+  attendus = {
+    fr: ["Tous droits réservés." "Mentions légales" "Confidentialité" "Crédits des œuvres" "Du même auteur" "Arrêter les animations"]
+    en: ["All rights reserved." "Legal notice" "Privacy" "Artwork credits" "By the same author" "Stop the animations"]
+    es: ["Todos los derechos reservados." "Aviso legal" "Privacidad" "Créditos de las obras" "Del mismo autor" "Detener las animaciones"]
+  }
+  for [lang accueil] in accueils do
+    for page in ["" "legal" "privacy" "credits"] do
+      reponse = client.get(accueil + page)
+      assert_eq(reponse.status 200)
+      assert(contains(reponse.body "<html lang=\"{lang}\"") accueil + page)
+      for texte in attendus[lang] do assert(contains(reponse.body texte) "{accueil}{page} : {texte}") end
+      for [autre _] in accueils do assert(contains(reponse.body "hreflang=\"{autre}\"") "{accueil}{page} : {autre}") end
+    end
+  end
+end
+
+test "l'application s'installe dans les trois langues"
+  for [lang accueil] in accueils do
+    m = client.get("{accueil}manifest.webmanifest").json
+    assert_eq([m.lang m.start_url m.id m.scope m.display] [lang accueil "/" "/" "standalone"])
+    for image in [..m.icons ..m.screenshots] do assert_eq(client.get(image.src).status 200) end
+    for raccourci in m.shortcuts do assert_eq(client.get(split(raccourci.url "#")[0]).status 200) end
+    assert(contains(client.get(accueil).body "href=\"{accueil}manifest.webmanifest\"") accueil)
+  end
+end
+
+test "tout ce que le service worker garde existe"
+  sw = client.get("/sw.js").body
+  liste = unwrap(parse_json(find_all(sw "\\[\"/\"[^\\]]*\\]")[0]))
+  assert(len(liste) > 40)
+  for chemin in liste do assert_eq([chemin client.get(chemin).status] [chemin 200]) end
+end
+
+test "l'affiche du site a les chiffres et l'accroche de l'image publiée, sans adresse"
+  page = client.get("/").body
+  for texte in ["Un musée virtuel en 3D" "Ce soir, la Nuit étoilée." "166\u{202f}904" "50\u{202f}838" "salles en 3D"] do
+    assert(contains(page texte) texte)
+  end
+  assert(not contains(page "Visiter") "l'adresse ne doit pas figurer sur l'affiche")
+end
+
+test "une page absente est dite dans la langue de son adresse"
+  for [chemin titre] in [["/absente" "Ce cadre est vide"] ["/en/missing" "This frame is empty"] ["/es/perdida" "Este marco está vacío"]] do
+    reponse = client.get(chemin)
+    assert_eq(reponse.status 404)
+    assert(contains(reponse.body titre) chemin)
+  end
+end
+
+test "la feuille de style a ses accolades en paires"
+  css = client.get("/site.css").body
+  assert_eq(len(split(css "\{")) len(split(css "\}")))
+end

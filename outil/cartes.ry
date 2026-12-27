@@ -1,5 +1,9 @@
-# L'image publiée : l'œuvre entière, dans un cadre, sur un fond tiré de ses couleurs, avec
-# son cartel. 1080 × 1350 pixels (4:5, le plus grand format vertical d'Instagram), en JPEG.
+# L'image publiée, à l'identique de la première publication d'arteon.virtuel : le logo, le
+# titre du soir, l'œuvre dans sa carte blanche avec son cartel et les chiffres du musée, sans
+# l'adresse du site. 1080 × 1350 pixels, en JPEG. Les positions et les tailles sont celles
+# de cette publication, mesurées au pixel ; les textes et les chiffres sont dans
+# publication.json.
+#
 # Dessinée par ImageMagick, dont la commande est `magick` (7) ou `convert` (6).
 
 fn _commande() = if is_ok(run(["magick" "-version"])) then "magick" else "convert"
@@ -7,31 +11,127 @@ fn _commande() = if is_ok(run(["magick" "-version"])) then "magick" else "conver
 gras = "outil/polices/Inter-Bold.otf"
 normal = "outil/polices/Inter-Regular.otf"
 
-fn _texte(ancre police taille couleur largeur hauteur contenu) = [
-  "(" "-background" "none" "-fill" couleur "-font" police "-pointsize" text(taille)
-  "-size" "{largeur}x{hauteur}" "-gravity" ancre "caption:{replace(replace(contenu "\\" "") "%" "%%")}" ")"
+# La charte d'ARTEON.
+fond = "#fbfbfd"
+encre = "#16161d"
+gris = "#5d5d6e"
+trait = "#e4e4ec"
+bleu = "#1d3f8f"
+jaune = "#f2b705"
+rouge = "#d4572a"
+vert = "#2f6b4f"
+
+# La place de l'œuvre dans la carte, et le bord de la carte autour d'elle.
+largeur = 800
+hauteur = 629
+bord = 28
+haut = 337
+bas = 1114
+
+articles = ["La" "Le" "Les" "Un" "Une" "Des" "Du" "Au" "Aux"]
+
+## Le titre dans la phrase : « La Nuit étoilée » devient « la Nuit étoilée ».
+fn dans_la_phrase(titre) = if any(articles fn(a) = starts_with(titre "{a} ")) or starts_with(titre "L'") or starts_with(titre "L’")
+  then lower(slice(titre 0 1)) + slice(titre 1 len(titre))
+  else titre
+
+## « Ce soir, la Nuit étoilée. », sans ce que le titre met entre parenthèses.
+fn accroche(debut titre) = do
+  court = trim(split_by(titre "\\s*\\(")[0])
+  phrase = "{debut} {dans_la_phrase(if court == "" then titre else court)}"
+  if any(["." "!" "?" "…"] fn(p) = ends_with(phrase p)) then phrase else phrase + "."
+end
+
+## 166904 → « 166 904 », avec l'espace fine insécable.
+fn nombre(n) = do
+  t = text(n)
+  if len(t) <= 3 then t else nombre(n // 1000) + "\u{202f}" + slice(t len(t) - 3 len(t))
+end
+
+# ImageMagick lit « % » et « \ » dans les textes, et « @ » au début.
+fn _propre(texte) = replace(replace(replace(texte "\\" "") "%" "%%") "@" "\\@")
+
+# Tout est dessiné deux fois plus grand, puis réduit : les lettres tombent alors à leur place
+# exacte (ImageMagick arrondit l'avance de chacune au pixel).
+fn _mesure(commande police taille texte)
+  rendu = run([commande "-font" police "-pointsize" text(taille * 2) "label:{_propre(texte)}" "-format" "%w" "info:"])?
+  Ok(parse_int(trim(rendu))? // 2)
+end
+
+## La taille (et le texte, raccourci s'il le faut) qui tient dans la place donnée.
+fn _tenir(commande police taille minimum place texte)
+  reel = _mesure(commande police taille texte)?
+  if reel <= place then return Ok([taille texte])
+  juste = taille * place // reel
+  if juste >= minimum then return Ok([juste texte])
+  mots = split(trim_end(replace(texte "…" "")) " ")
+  if len(mots) < 3 then return Ok([minimum texte])
+  _tenir(commande police taille minimum place join(take(mots len(mots) - 1) " ") + "…")
+end
+
+# Un texte posé sur sa ligne de base. La hauteur d'Inter au-dessus d'elle est de 0,96875.
+fn _texte(police taille couleur ancre x base contenu espace) = [
+  "-font" police "-pointsize" text(taille * 2) "-fill" couleur "-kerning" text(espace * 2) "-gravity" ancre
+  "-annotate" "+{x * 2}+{round((base - taille * 0.96875) * 2)}" _propre(contenu)
 ]
 
+fn _rectangle(couleur x y x2 y2 rayon) = do
+  coins = "{x * 2},{y * 2} {x2 * 2 - 1},{y2 * 2 - 1}"
+  ["-fill" couleur "-draw" if rayon == 0 then "rectangle {coins}" else "roundrectangle {coins} {rayon * 2},{rayon * 2}"]
+end
+
+fn _chiffre(i valeur libelle couleur) = do
+  x = 60 + 244 * i
+  [
+    .._rectangle("#ffffff" x 1145 x + 228 1277 14)
+    .._rectangle("#ffffff" x 1145 x + 20 1277 0)
+    .._rectangle(couleur x 1145 x + 6 1277 0)
+    .._texte(gras 48 encre "NorthWest" x + 24 1211 nombre(valeur) 0)
+    .._texte(normal 24 encre "NorthWest" x + 24 1250 libelle 0)
+  ]
+end
+
 fn dessiner(o source sortie)
-  # Un titre long s'écrit plus petit : il garde ses deux lignes.
-  taille = if len(o.fr.titre) > 70 then 32 else if len(o.fr.titre) > 38 then 40 else 50
-  details = [o.fr.artiste o.fr.annee] |> filter(fn(t) = t != "") |> join("  ·  ")
+  reglages = parse_json(read_file("outil/publication.json")?)?
+  commande = _commande()
+  # L'œuvre entière dans sa place, et la carte à sa hauteur : une œuvre en longueur a une
+  # carte moins haute, centrée au même endroit.
+  taille = run([commande source "-auto-orient" "-resize" "{largeur}x{hauteur}" "-format" "%w %h" "info:"])?
+  [l1 h1] = split(trim(taille) " ") |> map(fn(t) = unwrap(parse_int(t)))
+  # À quelques pixels près, l'œuvre remplit toute la place.
+  [l h] = if l1 >= largeur * 0.98 and h1 >= hauteur * 0.98 then [largeur hauteur] else [l1 h1]
+  haut_carte = haut + (hauteur - h) // 2
+  bas_carte = bas - (hauteur - h) // 2
+  gauche = 540 - largeur // 2 - bord
+  droite = 540 + largeur // 2 + bord
+
+  [taille_accroche phrase] = _tenir(commande gras 54 38 960 accroche(reglages.accroche o.fr.titre))?
+  [taille_titre titre] = _tenir(commande gras 34 24 largeur o.fr.titre)?
+  auteur = [o.fr.artiste o.fr.annee] |> filter(fn(t) = t != "") |> join(", ")
+  cartel = [auteur o.fr.collection] |> filter(fn(t) = t != "") |> join(" · ")
+  [taille_cartel detail] = _tenir(commande normal 24 18 largeur cartel)?
+
   run([
-    _commande() source "-auto-orient" "-colorspace" "sRGB" "-strip"
-    # Le fond : l'œuvre elle-même, agrandie, floue et assombrie.
-    "(" "-clone" "0" "-resize" "270x338^" "-gravity" "center" "-extent" "270x338" "-blur" "0x14"
-    "-resize" "1080x1350!" "-fill" "#0f1a3a" "-colorize" "62" ")"
-    # L'œuvre entière, avec son passe-partout, son filet doré et son ombre.
-    "(" "-clone" "0" "-resize" "900x960" "-bordercolor" "#f4ecd8" "-border" "14" "-bordercolor" "#f2b705" "-border" "4" ")"
-    "(" "-clone" "2" "-background" "#000000" "-shadow" "70x22+0+16" ")"
-    "-delete" "0"
-    "(" "-clone" "0" "-clone" "2" "-gravity" "center" "-geometry" "+0-120" "-composite" "-clone" "1" "-geometry" "+0-130" "-composite" ")"
-    "-delete" "0-2"
-    # Le cartel.
-    "-gravity" "NorthWest"
-    .._texte("SouthWest" gras taille "#ffffff" 960 128 o.fr.titre) "-geometry" "+60+1106" "-composite"
-    .._texte("NorthWest" normal 32 "#f2b705" 960 44 details) "-geometry" "+60+1238" "-composite"
-    .._texte("NorthWest" gras 24 "#ffffffb0" 300 34 "A R T E O N") "-geometry" "+60+1292" "-composite"
-    "-quality" "92" "-sampling-factor" "4:2:0" "-interlace" "none" sortie
+    commande "-size" "2160x2700" "xc:{fond}"
+    # L'en-tête.
+    "(" "outil/logo.png" "-resize" "184x184" ")" "-gravity" "NorthWest" "-geometry" "+128+119" "-composite"
+    .._texte(gras 43 encre "NorthWest" 180 122 "ARTEON" 9.6)
+    .._rectangle(trait 0 186 1080 188 0)
+    .._texte(gras 23 bleu "North" 1 241 upper(reglages.surtitre) 4.86)
+    .._texte(gras taille_accroche encre "North" 0 303 phrase 0)
+    # L'ombre, la carte blanche et l'œuvre.
+    "(" "-size" "1080x1350" "xc:none" "-fill" "#0f1a3a26" "-draw" "roundrectangle {gauche},{haut_carte + 10} {droite},{bas_carte + 10} 14,14" "-blur" "0x22" "-resize" "200%" ")"
+    "-gravity" "NorthWest" "-geometry" "+0+0" "-composite"
+    .._rectangle("#ffffff" gauche haut_carte droite + 1 bas_carte 14)
+    "(" source "-auto-orient" "-colorspace" "sRGB" "-strip" "-resize" "{l * 2}x{h * 2}^" "-gravity" "center" "-extent" "{l * 2}x{h * 2}" ")"
+    "-gravity" "NorthWest" "-geometry" "+{1080 - l}+{(haut_carte + bord - 1) * 2}" "-composite"
+    .._texte(gras taille_titre encre "NorthWest" 540 - largeur // 2 bas_carte - 73 titre 0)
+    .._texte(normal taille_cartel gris "NorthWest" 540 - largeur // 2 bas_carte - 34 detail 0)
+    # Les chiffres du musée.
+    .._chiffre(0 reglages.expositions "expositions" bleu)
+    .._chiffre(1 reglages.oeuvres "œuvres" jaune)
+    .._chiffre(2 reglages.artistes "artistes" rouge)
+    .._chiffre(3 reglages.salles "salles en 3D" vert)
+    "-resize" "1080x1350" "-colorspace" "sRGB" "-type" "TrueColor" "-quality" "95" "-sampling-factor" "4:4:4" "-interlace" "none" sortie
   ] {seconds: 60})
 end

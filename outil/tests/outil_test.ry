@@ -4,6 +4,7 @@
 use ../toml
 use ../oeuvres
 use ../legende
+use ../cartes
 
 essai = "outil/tests/arteon"
 
@@ -134,4 +135,13 @@ end
 test "dit ce qui manque"
   assert(contains(text(_outil(["publier" "--adresse=x" "--publications={unwrap(temp_folder())}"] {})) "tirage.json") "sans tirage")
   assert(contains(text(_outil(["tirer" "--arteon={essai}" "--oeuvres=rien/du-tout" "--publications={unwrap(temp_folder())}"] {})) "rien/du-tout") "œuvre inconnue")
+end
+
+test "l'accroche de l'image est celle de la première publication"
+  assert_eq(cartes.accroche("Ce soir," "La Nuit étoilée") "Ce soir, la Nuit étoilée.")
+  assert_eq(cartes.accroche("Ce soir," "L'Origine du monde") "Ce soir, l'Origine du monde.")
+  assert_eq(cartes.accroche("Ce soir," "Madame X (Madame Pierre Gautreau)") "Ce soir, Madame X.")
+  assert_eq(cartes.accroche("Ce soir," "Quand te maries-tu ?") "Ce soir, Quand te maries-tu ?")
+  assert_eq(cartes.nombre(166904) "166\u{202f}904")
+  assert_eq(cartes.nombre(60) "60")
 end

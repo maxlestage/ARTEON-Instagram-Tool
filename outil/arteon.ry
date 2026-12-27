@@ -1,6 +1,5 @@
 # L'outil Instagram d'ARTEON : 7 œuvres au hasard, avec leur description et leur artiste.
 #
-#   rythme outil/arteon.ry catalogue --arteon=../ARTEON --sortie=catalogue.json
 #   rythme outil/arteon.ry tirer     --arteon=../ARTEON --publications=publications
 #   rythme outil/arteon.ry publier   --publications=publications --adresse=https://...
 #   rythme outil/arteon.ry jeton     --sortie=nouveau-jeton
@@ -30,14 +29,6 @@ fn _aujourdhui() = do
   n = now()
   deux = fn(x) = pad_left(text(x) 2 "0")
   "{format_date({year: n.year month: n.month day: n.day})}-{deux(n.hour)}{deux(n.minute)}{deux(n.second)}"
-end
-
-## Écrit toutes les œuvres dans un fichier, pour le site et l'application.
-fn catalogue(o)
-  toutes = oeuvres.toutes(_option(o "arteon" "../ARTEON"))?
-  sortie = _option(o "sortie" "catalogue.json")
-  write_file(sortie to_json({version: 1 oeuvres: toutes}))?
-  Ok("{len(toutes)} œuvres dans {sortie}")
 end
 
 ## Tire les œuvres, dessine leurs images et prépare leurs légendes dans un nouveau dossier.
@@ -146,10 +137,9 @@ fn jeton(o)
   Ok("🔑 Jeton prolongé de {neuf.expires_in // 86400} jours")
 end
 
-aide = "Commandes : catalogue, tirer, publier, jeton (voir l'en-tête de outil/arteon.ry)"
+aide = "Commandes : tirer, publier, jeton (voir l'en-tête de outil/arteon.ry)"
 
 fn _lancer(o) = match o.args
-  ["catalogue"] -> catalogue(o)
   ["tirer"] -> tirer(o)
   ["publier"] -> publier(o)
   ["jeton"] -> jeton(o)
