@@ -2,7 +2,7 @@
 #
 # Une seule fois, depuis le téléphone : Settings, Pages, Source : « GitHub Actions ».
 
-name: Publier le site
+name: GitHub Pages
 
 on:
   push:

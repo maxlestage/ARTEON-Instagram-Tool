@@ -45,7 +45,7 @@ Le jeton d'Instagram vaut 60 jours. Deux façons de faire :
 
 ## Le site
 
-Il se publie tout seul à chaque changement. Une seule fois, il faut activer GitHub Pages : [Settings, Pages](https://github.com/maxlestage/ARTEON-Instagram-Tool/settings/pages), **Source : GitHub Actions**, puis lancer [Publier le site](https://github.com/maxlestage/ARTEON-Instagram-Tool/actions/workflows/site.yml).
+Il se publie tout seul à chaque changement. Une seule fois, il faut activer GitHub Pages : [Settings, Pages](https://github.com/maxlestage/ARTEON-Instagram-Tool/settings/pages), **Source : GitHub Actions**, puis lancer le workflow [GitHub Pages](https://github.com/maxlestage/ARTEON-Instagram-Tool/actions/workflows/site.yml).
 
 C'est une application installable : dans Safari, Partager, « Sur l'écran d'accueil ». Elle fonctionne sans réseau.
 
