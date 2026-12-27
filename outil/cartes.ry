@@ -1,8 +1,9 @@
-# L'image publiée, à l'identique de la première publication d'arteon.virtuel : le logo, le
-# titre du soir, l'œuvre dans sa carte blanche avec son cartel et les chiffres du musée, sans
-# l'adresse du site. 1080 × 1350 pixels, en JPEG. Les positions et les tailles sont celles
+# Les images publiées, à l'identique de la première publication d'arteon.virtuel : le logo, le
+# titre, l'œuvre dans sa carte blanche avec son cartel et les chiffres du musée, sans
+# « Ce soir » ni l'adresse du site. 1080 × 1350 pixels, en JPEG. Les positions et les tailles sont celles
 # de cette publication, mesurées au pixel ; les textes et les chiffres sont dans
 # publication.json.
+# La story, 1080 × 1920, reprend les mêmes pièces autour des œuvres du jour.
 #
 # Dessinée par ImageMagick, dont la commande est `magick` (7) ou `convert` (6).
 
@@ -28,17 +29,10 @@ bord = 28
 haut = 337
 bas = 1114
 
-articles = ["La" "Le" "Les" "Un" "Une" "Des" "Du" "Au" "Aux"]
-
-## Le titre dans la phrase : « La Nuit étoilée » devient « la Nuit étoilée ».
-fn dans_la_phrase(titre) = if any(articles fn(a) = starts_with(titre "{a} ")) or starts_with(titre "L'") or starts_with(titre "L’")
-  then lower(slice(titre 0 1)) + slice(titre 1 len(titre))
-  else titre
-
-## « Ce soir, la Nuit étoilée. », sans ce que le titre met entre parenthèses.
-fn accroche(debut titre) = do
+## « La Nuit étoilée. », sans ce que le titre met entre parenthèses.
+fn accroche(titre) = do
   court = trim(split_by(titre "\\s*\\(")[0])
-  phrase = "{debut} {dans_la_phrase(if court == "" then titre else court)}"
+  phrase = if court == "" then titre else court
   if any(["." "!" "?" "…"] fn(p) = ends_with(phrase p)) then phrase else phrase + "."
 end
 
@@ -80,19 +74,47 @@ fn _rectangle(couleur x y x2 y2 rayon) = do
   ["-fill" couleur "-draw" if rayon == 0 then "rectangle {coins}" else "roundrectangle {coins} {rayon * 2},{rayon * 2}"]
 end
 
-fn _chiffre(i valeur libelle couleur) = do
+fn _chiffre(i valeur libelle couleur y) = do
   x = 60 + 244 * i
   [
-    .._rectangle("#ffffff" x 1145 x + 228 1277 14)
-    .._rectangle("#ffffff" x 1145 x + 20 1277 0)
-    .._rectangle(couleur x 1145 x + 6 1277 0)
-    .._texte(gras 48 encre "NorthWest" x + 24 1211 nombre(valeur) 0)
-    .._texte(normal 24 encre "NorthWest" x + 24 1250 libelle 0)
+    .._rectangle("#ffffff" x y x + 228 y + 132 14)
+    .._rectangle("#ffffff" x y x + 20 y + 132 0)
+    .._rectangle(couleur x y x + 6 y + 132 0)
+    .._texte(gras 48 encre "NorthWest" x + 24 y + 66 nombre(valeur) 0)
+    .._texte(normal 24 encre "NorthWest" x + 24 y + 105 libelle 0)
   ]
 end
 
+## Les quatre chiffres du musée, à la hauteur `y`.
+fn _chiffres(r y) = [
+  .._chiffre(0 r.expositions "expositions" bleu y)
+  .._chiffre(1 r.oeuvres "œuvres" jaune y)
+  .._chiffre(2 r.artistes "artistes" rouge y)
+  .._chiffre(3 r.salles "salles en 3D" vert y)
+]
+
+## Le logo, le trait, le surtitre et l'accroche, `y` pixels sous le haut de l'image.
+fn _entete(r taille phrase y) = [
+  "(" "outil/logo.png" "-resize" "184x184" ")" "-gravity" "NorthWest" "-geometry" "+128+{119 + y * 2}" "-composite"
+  .._texte(gras 43 encre "NorthWest" 180 122 + y "ARTEON" 9.6)
+  .._rectangle(trait 0 186 + y 1080 188 + y 0)
+  .._texte(gras 23 bleu "North" 1 241 + y upper(r.surtitre) 4.86)
+  .._texte(gras taille encre "North" 0 303 + y phrase 0)
+]
+
+## Une carte blanche et son ombre, dans une image haute de `h` pixels.
+fn _carte(x y x2 y2 h) = [
+  "(" "-size" "1080x{h}" "xc:none" "-fill" "#0f1a3a26" "-draw" "roundrectangle {x},{y + 10} {x2},{y2 + 10} 14,14" "-blur" "0x22" "-resize" "200%" ")"
+  "-gravity" "NorthWest" "-geometry" "+0+0" "-composite"
+  .._rectangle("#ffffff" x y x2 y2 14)
+]
+
+fn _jpeg(taille sortie) = ["-resize" taille "-colorspace" "sRGB" "-type" "TrueColor" "-quality" "95" "-sampling-factor" "4:4:4" "-interlace" "none" sortie]
+
+fn _reglages() = and_then(read_file("outil/publication.json") parse_json)
+
 fn dessiner(o source sortie)
-  reglages = parse_json(read_file("outil/publication.json")?)?
+  reglages = _reglages()?
   commande = _commande()
   # L'œuvre entière dans sa place, et la carte à sa hauteur : une œuvre en longueur a une
   # carte moins haute, centrée au même endroit.
@@ -105,7 +127,7 @@ fn dessiner(o source sortie)
   gauche = 540 - largeur // 2 - bord
   droite = 540 + largeur // 2 + bord
 
-  [taille_accroche phrase] = _tenir(commande gras 54 38 960 accroche(reglages.accroche o.fr.titre))?
+  [taille_accroche phrase] = _tenir(commande gras 54 38 960 accroche(o.fr.titre))?
   [taille_titre titre] = _tenir(commande gras 34 24 largeur o.fr.titre)?
   auteur = [o.fr.artiste o.fr.annee] |> filter(fn(t) = t != "") |> join(", ")
   cartel = [auteur o.fr.collection] |> filter(fn(t) = t != "") |> join(" · ")
@@ -113,25 +135,50 @@ fn dessiner(o source sortie)
 
   run([
     commande "-size" "2160x2700" "xc:{fond}"
-    # L'en-tête.
-    "(" "outil/logo.png" "-resize" "184x184" ")" "-gravity" "NorthWest" "-geometry" "+128+119" "-composite"
-    .._texte(gras 43 encre "NorthWest" 180 122 "ARTEON" 9.6)
-    .._rectangle(trait 0 186 1080 188 0)
-    .._texte(gras 23 bleu "North" 1 241 upper(reglages.surtitre) 4.86)
-    .._texte(gras taille_accroche encre "North" 0 303 phrase 0)
-    # L'ombre, la carte blanche et l'œuvre.
-    "(" "-size" "1080x1350" "xc:none" "-fill" "#0f1a3a26" "-draw" "roundrectangle {gauche},{haut_carte + 10} {droite},{bas_carte + 10} 14,14" "-blur" "0x22" "-resize" "200%" ")"
-    "-gravity" "NorthWest" "-geometry" "+0+0" "-composite"
-    .._rectangle("#ffffff" gauche haut_carte droite + 1 bas_carte 14)
+    .._entete(reglages taille_accroche phrase 0)
+    .._carte(gauche haut_carte droite + 1 bas_carte 1350)
     "(" source "-auto-orient" "-colorspace" "sRGB" "-strip" "-resize" "{l * 2}x{h * 2}^" "-gravity" "center" "-extent" "{l * 2}x{h * 2}" ")"
     "-gravity" "NorthWest" "-geometry" "+{1080 - l}+{(haut_carte + bord - 1) * 2}" "-composite"
     .._texte(gras taille_titre encre "NorthWest" 540 - largeur // 2 bas_carte - 73 titre 0)
     .._texte(normal taille_cartel gris "NorthWest" 540 - largeur // 2 bas_carte - 34 detail 0)
-    # Les chiffres du musée.
-    .._chiffre(0 reglages.expositions "expositions" bleu)
-    .._chiffre(1 reglages.oeuvres "œuvres" jaune)
-    .._chiffre(2 reglages.artistes "artistes" rouge)
-    .._chiffre(3 reglages.salles "salles en 3D" vert)
-    "-resize" "1080x1350" "-colorspace" "sRGB" "-type" "TrueColor" "-quality" "95" "-sampling-factor" "4:4:4" "-interlace" "none" sortie
+    .._chiffres(reglages 1145)
+    .._jpeg("1080x1350" sortie)
+  ] {seconds: 60})
+end
+
+# La mosaïque de la story : quatre colonnes, trois rangs. [colonne rang colonnes rangs]
+places = [[0 0 2 2] [2 0 1 1] [3 0 1 1] [2 1 1 1] [3 1 1 1] [0 2 2 1] [2 2 2 1]]
+
+## La story du jour : les sept œuvres dans une carte, et le nom de leurs artistes.
+## `oeuvres` : [{source artiste}]. Les deux plus larges occupent les deux places larges ; les
+## autres sont coupées par le bas, pour garder les visages.
+fn story(oeuvres sortie)
+  reglages = _reglages()?
+  commande = _commande()
+  if len(oeuvres) != 7 then return Err("la story montre sept œuvres")
+  proportions = oeuvres
+    |> map(fn(o) = run([commande o.source "-auto-orient" "-format" "%[fx:w/h]" "info:"]) |> map(fn(t) = unwrap(parse_float(trim(t)))))
+    |> all_ok
+  larges = enumerate(proportions?) |> sort_by(fn([_ p]) = -p) |> take(2) |> map(fn([i _]) = i)
+  rangs = [..(0..6 |> reject(fn(i) = contains(larges i))) ..larges]
+  [w h ecart] = [217 248 12]
+  images = zip(rangs places) |> flat_map(fn([i [c r cs rs]]) = do
+    taille = "{(w * cs + ecart * (cs - 1)) * 2}x{(h * rs + ecart * (rs - 1)) * 2}"
+    ["(" oeuvres[i].source "-auto-orient" "-colorspace" "sRGB" "-strip" "-resize" taille + "^" "-gravity" "North" "-extent" taille ")"
+      "-gravity" "NorthWest" "-geometry" "+{(88 + c * (w + ecart)) * 2}+{(555 + r * (h + ecart)) * 2}" "-composite"]
+  end)
+  noms = unique(oeuvres |> map(fn(o) = o.artiste))
+  moitie = (len(noms) + 1) // 2
+  [t1 ligne1] = _tenir(commande normal 26 18 904 join(take(noms moitie) " · "))?
+  [t2 ligne2] = _tenir(commande normal 26 18 904 join(drop(noms moitie) " · "))?
+  run([
+    commande "-size" "2160x3840" "xc:{fond}"
+    .._entete(reglages 54 "Sept œuvres." 190)
+    .._carte(60 527 1020 1430 1920)
+    ..images
+    .._texte(normal min(t1 t2) gris "North" 0 1364 ligne1 0)
+    .._texte(normal min(t1 t2) gris "North" 0 1400 ligne2 0)
+    .._chiffres(reglages 1460)
+    .._jpeg("1080x1920" sortie)
   ] {seconds: 60})
 end

@@ -55,9 +55,9 @@ fn _publier(jeton compte_id conteneur)
   Ok({media: media lien: lien})
 end
 
-## Publie une image et sa légende.
-fn publier_image(jeton compte_id url legende alternatif)
-  conteneur = _conteneur(jeton compte_id {image_url: url caption: legende alt_text: alternatif})?
+## Publie une story : une image seule, qui reste visible vingt-quatre heures.
+fn publier_story(jeton compte_id url)
+  conteneur = _conteneur(jeton compte_id {media_type: "STORIES" image_url: url})?
   _publier(jeton compte_id conteneur)
 end
 

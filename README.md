@@ -1,12 +1,12 @@
 # ARTEON 7
 
-**Sept œuvres au hasard, avec leur description et leur artiste, publiées sur Instagram. Tout se lance depuis un téléphone.**
+**Chaque jour, un carrousel de sept œuvres au hasard, avec leur description et leur artiste, et sa story, sur Instagram. Tout se fait depuis un téléphone.**
 
 - Le site : **https://maxlestage.github.io/ARTEON-Instagram-Tool/** (français, anglais, espagnol)
 - Le compte : [@arteon.virtuel](https://www.instagram.com/arteon.virtuel/)
 - Lancer une publication : [**Publier sur Instagram**](https://github.com/maxlestage/ARTEON-Instagram-Tool/actions/workflows/publier.yml)
 
-L'outil tire sept œuvres de sept artistes différents dans [ARTEON](https://github.com/maxlestage/ARTEON), dessine leur image sur le modèle de la première publication du compte, écrit la légende en trois langues et publie. Une œuvre déjà publiée ne revient qu'une fois toutes les autres passées.
+L'outil tire sept œuvres de sept artistes différents dans [ARTEON](https://github.com/maxlestage/ARTEON), dessine leurs images sur le modèle de la première publication du compte, écrit la légende, publie le carrousel, puis met en ligne une story qui réunit les sept œuvres. Une œuvre déjà publiée ne revient qu'une fois toutes les autres passées.
 
 L'outil et le site sont écrits en [Rythme](https://github.com/maxlestage/Rythme) ; le site utilise [Facile](https://github.com/maxlestage/Facile), feuille de style comprise.
 
@@ -14,18 +14,18 @@ L'outil et le site sont écrits en [Rythme](https://github.com/maxlestage/Rythme
 
 1. Ouvrir [Publier sur Instagram](https://github.com/maxlestage/ARTEON-Instagram-Tool/actions/workflows/publier.yml), connecté à GitHub.
 2. Toucher **Run workflow**.
-3. Choisir le mode : **essai** montre les images et les légendes sans rien envoyer ; **publier** les envoie sur Instagram.
-4. Toucher le bouton vert. Le résumé de l'exécution montre les sept images.
+3. Choisir le mode : **essai** montre les images, la story et la légende sans rien envoyer ; **publier** les envoie sur Instagram.
+4. Toucher le bouton vert. Le résumé de l'exécution montre tout.
 
 Pour choisir les œuvres, écrire leurs identifiants dans le champ prévu : le nom du fichier de l'exposition, puis celui de l'œuvre, par exemple `van-gogh/nuit-etoilee, klimt/baiser`.
 
-Chaque lundi vers 17 h 17 (heure universelle), une série part toute seule, dès qu'Instagram est relié. Pour l'arrêter : sur la page du workflow, menu **⋯**, **Disable workflow**.
+Chaque jour à 18 h 17 à Paris (19 h 17 en été), le carrousel et sa story partent tout seuls, dès qu'Instagram est relié. GitHub peut avoir quelques minutes de retard. Il n'y a jamais deux publications le même jour ; si la story a manqué, relancer « publier » ne publie qu'elle. Pour tout arrêter : sur la page du workflow, menu **⋯**, **Disable workflow**.
 
 ## Relier Instagram
 
 À faire une fois. Tout se fait dans le navigateur du téléphone (demander la « version pour ordinateur » si une page de Meta s'affiche mal).
 
-1. **Un compte professionnel.** Dans Instagram : Réglages, Type de compte et outils, Passer à un compte professionnel. C'est gratuit.
+1. **Un compte professionnel.** Dans Instagram : Réglages, Type de compte et outils, Passer à un compte professionnel. C'est gratuit. Choisir « entreprise » plutôt que « créateur » : la documentation de Meta ne garantit pas les stories pour les créateurs.
 2. **Une application Meta.** Sur [developers.facebook.com/apps](https://developers.facebook.com/apps/), créer une application de type Business et lui ajouter le produit **Instagram**.
 3. **Le jeton.** Dans Instagram, « API setup with Instagram business login », ajouter le compte arteon.virtuel, puis toucher **Generate token**. Autoriser `instagram_business_basic` et `instagram_business_content_publish`, et copier le jeton. Pour publier sur son propre compte, aucune validation par Meta n'est nécessaire.
 4. **Le secret.** Ici : [Settings, Secrets and variables, Actions](https://github.com/maxlestage/ARTEON-Instagram-Tool/settings/secrets/actions), **New repository secret**, nom `INSTAGRAM_TOKEN`, coller le jeton.
@@ -37,11 +37,11 @@ Le jeton est chiffré par GitHub et n'est jamais affiché.
 Le jeton d'Instagram vaut 60 jours. Deux façons de faire :
 
 - **À la main** : refaire les étapes 3 et 4 avant la date.
-- **Tout seul** : créer un [jeton GitHub limité](https://github.com/settings/personal-access-tokens/new) à ce dépôt, avec l'autorisation « Secrets : Read and write », et le ranger dans un second secret nommé `JETON_GITHUB`. Le jeton d'Instagram est alors prolongé à chaque publication.
+- **Tout seul** : créer un [jeton GitHub limité](https://github.com/settings/personal-access-tokens/new) à ce dépôt, avec l'autorisation « Secrets : Read and write », et le ranger dans un second secret nommé `JETON_GITHUB`. Le jeton d'Instagram est alors prolongé chaque lundi.
 
 ## Changer les textes de l'image
 
-[`outil/publication.json`](outil/publication.json) contient le surtitre, l'accroche et les quatre chiffres. Il se modifie sur GitHub, avec le crayon. L'image publiée et le site suivent.
+[`outil/publication.json`](outil/publication.json) contient le surtitre et les quatre chiffres. Il se modifie sur GitHub, avec le crayon. L'image publiée et le site suivent.
 
 ## Le site
 
@@ -63,13 +63,13 @@ rythme site/exporter.ry dist               # les fichiers publiés sur GitHub Pa
 |---|---|
 | `outil/` | tirage, image, légende, API d'Instagram |
 | `site/` | site de présentation : pages, style, îlots, exportation |
-| `.github/workflows/publier.yml` | la publication, à la demande et chaque lundi |
+| `.github/workflows/publier.yml` | la publication, à la demande et chaque jour |
 | `.github/workflows/site.yml` | le site, sur GitHub Pages |
 | `.github/workflows/verifier.yml` | les tests, puis la fusion automatique dans `master` |
 
 Une branche dont les tests passent est fusionnée dans `master` toute seule.
 
-Les images et l'historique des publications sont sur la branche `publications`, le dernier essai sur la branche `apercu`.
+L'historique et les images de la dernière publication sont sur la branche `publications`, le dernier essai sur la branche `apercu`.
 
 ## Droits
 

@@ -64,17 +64,18 @@ test "quand il en reste trop peu, toutes les œuvres reviennent"
   assert_eq(choix |> take(3) |> map(fn(o) = contains(deja o.id)) [false false false])
 end
 
-test "une légende tient dans la limite et dit l'artiste, les trois langues et le crédit"
-  for o in _toutes() do
-    l = legende.seule(o ["fr" "en" "es"])
+test "la légende tient dans la limite et dit chaque œuvre, son artiste et le crédit"
+  for langue in ["fr" "en" "es"] do
+    sept = _toutes() |> take(7)
+    l = legende.publication(sept langue)
     assert(len(l) <= 2200 "trop longue")
-    assert(contains(l o.fr.artiste) "l'artiste")
-    assert(contains(l "🇫🇷") and contains(l o.en.titre) and contains(l o.es.titre) "les langues")
-    assert(len(find_all(l "#")) <= 5 "cinq mots-dièse")
-    assert(len(legende.alternatif(o)) <= 1000 "le texte alternatif")
+    for o in sept do
+      assert(contains(l o[langue].titre) and contains(l o[langue].artiste) o.id)
+      assert(contains(l slice(o[langue].description 0 12)) "la description")
+      assert(len(legende.alternatif(o)) <= 1000 "le texte alternatif")
+    end
+    assert(contains(l "A. \"Bob\" Martin · CC BY-SA 4.0") "le crédit")
   end
-  assert(contains(legende.seule(_toutes()[1] ["fr"]) "Photo : A. \"Bob\" Martin · CC BY-SA 4.0") "le crédit")
-  assert(len(legende.carrousel(_toutes() ["en"])) <= 2200 "le carrousel")
 end
 
 test "abrège à la fin d'une phrase"
@@ -83,53 +84,70 @@ test "abrège à la fin d'une phrase"
   assert_eq(legende.abreger("Court." 15) "Court.")
 end
 
-test "tire, puis publie sept œuvres, chacune une seule fois"
+test "publie les sept œuvres en une seule publication, puis la story"
   dossier = unwrap(temp_folder())
   unwrap(_outil(["tirer" "--arteon={essai}" "--publications={dossier}"] {}))
   tirage = _json("{dossier}/tirage.json")
   assert_eq(len(tirage.oeuvres) 7)
   assert(all(tirage.oeuvres fn(f) = file_exists("{dossier}/{f.image}")) "les images")
+  assert_eq(unwrap(run(["identify" "-format" "%m %wx%h" "{dossier}/{tirage.story}"])) "JPEG 1080x1920")
+  assert_eq(unwrap(run(["identify" "-format" "%m %wx%h" "{dossier}/{tirage.oeuvres[0].image}"])) "JPEG 1080x1350")
   [tache reglages] = _instagram(dossier)
   dit = unwrap(_outil(["publier" "--publications={dossier}" "--adresse=https://images.example/"] reglages))
   cancel(tache)
-  assert(contains(dit "7 œuvres publiées sur @arteon.virtuel") dit)
+  assert(contains(dit "7 œuvres en une publication sur @arteon.virtuel") and contains(dit "story est en ligne") dit)
+  # Sept images, le carrousel, puis la story : deux publications en tout.
   images = _journal(dossier) |> filter_map(fn(d) = get(d "media"))
-  assert_eq(images |> map(fn(m) = m.image_url) tirage.oeuvres |> map(fn(f) = "https://images.example/" + f.image))
-  assert_eq(images |> map(fn(m) = m.caption) tirage.oeuvres |> map(fn(f) = f.legende))
-  assert(all(images fn(m) = m.alt_text != "") "les textes alternatifs")
-  assert_eq(len(_journal(dossier) |> filter_map(fn(d) = get(d "publie"))) 7)
+  assert_eq(len(images) 9)
+  for [image fiche] in zip(images tirage.oeuvres) do
+    assert_eq([image.is_carousel_item image.image_url image.alt_text] [true "https://images.example/{fiche.image}" fiche.alternatif])
+  end
+  assert_eq([images[7].media_type images[7].caption] ["CAROUSEL" tirage.legende])
+  assert_eq(len(split(images[7].children ",")) 7)
+  assert_eq(images[8] {media_type: "STORIES" image_url: "https://images.example/{tirage.story}"})
+  assert_eq(len(_journal(dossier) |> filter_map(fn(d) = get(d "publie"))) 2)
   passe = _json("{dossier}/historique.json")
   assert_eq(passe[0].oeuvres |> map(fn(o) = o.id) tirage.oeuvres |> map(fn(f) = f.id))
-  assert(starts_with(passe[0].oeuvres[0].lien "https://www.instagram.com/p/") "le lien")
+  # Une seule publication par jour.
+  encore = unwrap(_outil(["reprendre" "--publications={dossier}" "--adresse=https://images.example"] {}))
+  assert(contains(encore "déjà en ligne") encore)
+  assert(starts_with(passe[0].lien "https://www.instagram.com/p/") and passe[0].story != "" "le lien et la story")
 end
 
-test "publie un carrousel d'œuvres choisies"
+test "une story refusée n'efface pas la publication, et le jeton reste secret"
   dossier = unwrap(temp_folder())
-  unwrap(_outil(["tirer" "--arteon={essai}" "--publications={dossier}" "--oeuvres=nuit/toile-7, jour/toile-2"] {}))
+  fiche = fn(n) = {id: n titre: n artiste: "A" image: n alternatif: "a"}
+  unwrap(write_file("{dossier}/tirage.json" to_json({date: "d" oeuvres: ["un" "deux"].map(fiche) legende: "l" story: "refusee"})))
   [tache reglages] = _instagram(dossier)
-  unwrap(_outil(["publier" "--publications={dossier}" "--adresse=https://images.example" "--format=carrousel"] reglages))
-  cancel(tache)
-  demandes = _journal(dossier)
-  assert_eq(demandes[0].media.is_carousel_item true)
-  assert_eq(demandes[2].media.children "c1,c2")
-  assert_eq(demandes[2].media.media_type "CAROUSEL")
-  assert_eq(_json("{dossier}/historique.json")[0].oeuvres |> map(fn(o) = o.id) ["nuit/toile-7" "jour/toile-2"])
-end
-
-test "s'arrête à la première erreur, garde ce qui est publié et tait le jeton"
-  dossier = unwrap(temp_folder())
-  fiche = fn(n) = {id: n titre: n artiste: "A" image: n legende: "l" alternatif: "a"}
-  unwrap(write_file("{dossier}/tirage.json" to_json({date: "d" oeuvres: ["un" "refusee" "trois"].map(fiche) carrousel: "c"})))
-  [tache reglages] = _instagram(dossier)
-  refus = _outil(["publier" "--publications={dossier}" "--adresse=https://i"] reglages)
   faux = _outil(["publier" "--publications={dossier}" "--adresse=https://i"] {..reglages INSTAGRAM_TOKEN: "jeton-faux"})
+  assert(is_err(faux) and not contains(text(faux) "jeton-faux") text(faux))
+  assert(not file_exists("{dossier}/historique.json") "rien n'est publié")
+  refus = _outil(["publier" "--publications={dossier}" "--adresse=https://i"] reglages)
   neuf = _outil(["jeton" "--sortie={dossier}/neuf"] reglages)
   cancel(tache)
-  assert(is_err(refus) and contains(text(refus) "1 sur 3") text(refus))
-  assert_eq(len(_json("{dossier}/historique.json")[0].oeuvres) 1)
-  assert(is_err(faux) and not contains(text(faux) "jeton-faux") text(faux))
+  assert(is_err(refus) and contains(text(refus) "mais pas la story") text(refus))
+  assert_eq(len(_json("{dossier}/historique.json")[0].oeuvres) 2)
   assert(is_ok(neuf) and not contains(text(neuf) "jeton-neuf") text(neuf))
   assert_eq(unwrap(read_file("{dossier}/neuf")) "jeton-neuf")
+end
+
+test "une story manquée est reprise le jour même, et pas le lendemain"
+  dossier = unwrap(temp_folder())
+  n = now()
+  jour = format_date({year: n.year month: n.month day: n.day})
+  ecrire = fn(date) = do
+    unwrap(write_file("{dossier}/tirage.json" to_json({date: date oeuvres: [] legende: "l" story: "s.jpg"})))
+    unwrap(write_file("{dossier}/historique.json" to_json([{date: date lien: "https://lien" story: "" oeuvres: []}])))
+  end
+  ecrire("2020-01-01-000000")
+  assert_eq(trim(unwrap(_outil(["reprendre" "--publications={dossier}" "--adresse=https://i"] {}))) "")
+  ecrire(jour + "-000000")
+  [tache reglages] = _instagram(dossier)
+  dit = unwrap(_outil(["reprendre" "--publications={dossier}" "--adresse=https://i"] reglages))
+  cancel(tache)
+  assert(contains(dit "Sa story l'est maintenant") dit)
+  assert_eq(_journal(dossier)[0].media {media_type: "STORIES" image_url: "https://i/s.jpg"})
+  assert(_json("{dossier}/historique.json")[0].story != "" "la story est notée")
 end
 
 test "dit ce qui manque"
@@ -137,11 +155,11 @@ test "dit ce qui manque"
   assert(contains(text(_outil(["tirer" "--arteon={essai}" "--oeuvres=rien/du-tout" "--publications={unwrap(temp_folder())}"] {})) "rien/du-tout") "œuvre inconnue")
 end
 
-test "l'accroche de l'image est celle de la première publication"
-  assert_eq(cartes.accroche("Ce soir," "La Nuit étoilée") "Ce soir, la Nuit étoilée.")
-  assert_eq(cartes.accroche("Ce soir," "L'Origine du monde") "Ce soir, l'Origine du monde.")
-  assert_eq(cartes.accroche("Ce soir," "Madame X (Madame Pierre Gautreau)") "Ce soir, Madame X.")
-  assert_eq(cartes.accroche("Ce soir," "Quand te maries-tu ?") "Ce soir, Quand te maries-tu ?")
+test "le titre de l'image, sans parenthèses, finit par un point"
+  assert_eq(cartes.accroche("La Nuit étoilée") "La Nuit étoilée.")
+  assert_eq(cartes.accroche("L'Origine du monde") "L'Origine du monde.")
+  assert_eq(cartes.accroche("Madame X (Madame Pierre Gautreau)") "Madame X.")
+  assert_eq(cartes.accroche("Quand te maries-tu ?") "Quand te maries-tu ?")
   assert_eq(cartes.nombre(166904) "166\u{202f}904")
   assert_eq(cartes.nombre(60) "60")
 end

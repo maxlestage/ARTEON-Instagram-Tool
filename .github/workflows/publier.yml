@@ -1,9 +1,10 @@
-# Sept œuvres au hasard, avec leur description et leur artiste, sur Instagram.
+# Chaque jour : sept œuvres au hasard dans une seule publication, avec leur description et
+# leur artiste, puis la story du jour.
 #
 # Depuis un téléphone : Actions, « Publier sur Instagram », « Run workflow ».
 #   essai   : dessine les images et montre tout dans le résumé, sans rien publier ;
 #   publier : publie sur le compte relié au secret INSTAGRAM_TOKEN.
-# Chaque lundi, une série part toute seule dès que ce secret existe.
+# La publication du jour part toute seule dès que ce secret existe.
 
 name: Publier sur Instagram
 
@@ -15,21 +16,18 @@ on:
         type: choice
         options: [essai, publier]
         default: essai
-      format:
-        description: "Sept publications séparées, ou un seul carrousel"
-        type: choice
-        options: [separees, carrousel]
-        default: separees
       oeuvres:
         description: "Œuvres choisies (vide : au hasard). Exemple : van-gogh/nuit-etoilee, klimt/baiser"
         type: string
         default: ""
-      langues:
-        description: "Langues des descriptions"
-        type: string
-        default: "fr,en,es"
+      langue:
+        description: "Langue de la légende"
+        type: choice
+        options: [fr, en, es]
+        default: fr
   schedule:
-    - cron: "17 17 * * 1"
+    # 18 h 17 à Paris en hiver, 19 h 17 en été.
+    - cron: "17 17 * * *"
 
 concurrency:
   group: publier
@@ -49,9 +47,8 @@ jobs:
     env:
       INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
       MODE: ${{ inputs.mode || 'publier' }}
-      FORMAT: ${{ inputs.format || 'separees' }}
       OEUVRES: ${{ inputs.oeuvres }}
-      LANGUES: ${{ inputs.langues || 'fr,en,es' }}
+      LANGUE: ${{ inputs.langue || 'fr' }}
     steps:
       - name: Instagram est-il relié ?
         id: relie
@@ -61,7 +58,7 @@ jobs:
             exit 0
           fi
           echo "### ⚠️ Instagram n'est pas relié : le secret INSTAGRAM_TOKEN manque ([mode d'emploi]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY#relier-instagram))." >> "$GITHUB_STEP_SUMMARY"
-          # Le lundi, rien à signaler tant que le compte n'est pas relié.
+          # Chaque jour, rien à signaler tant que le compte n'est pas relié.
           [ "$GITHUB_EVENT_NAME" = schedule ]
 
       - if: steps.relie.outputs.oui
@@ -80,61 +77,89 @@ jobs:
         with:
           images: true
 
-      - name: Tirer les œuvres et dessiner les images
+      # La branche « publications » garde l'historique et les images de la dernière
+      # publication, en un seul commit : elle ne grossit pas avec les jours.
+      - name: Ouvrir l'historique
         if: steps.relie.outputs.oui
+        id: historique
+        run: |
+          set -euo pipefail
+          mkdir publications
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cat > "$RUNNER_TEMP/envoyer.sh" <<'FIN'
+          # envoyer.sh BRANCHE MESSAGE : le dossier publications devient le seul commit de la branche.
+          set -euo pipefail
+          export GIT_INDEX_FILE="$RUNNER_TEMP/index"
+          rm -f "$GIT_INDEX_FILE"
+          git -C publications --git-dir="$GITHUB_WORKSPACE/.git" --work-tree=. add -A --force .
+          commit=$(git commit-tree "$(git write-tree)" -m "$2")
+          git push -q --force origin "$commit:refs/heads/$1"
+          echo "adresse=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$commit" >> "$GITHUB_OUTPUT"
+          FIN
+          if [ -n "$(git ls-remote --heads origin publications)" ]; then
+            git fetch -q --depth 1 origin publications
+            git archive FETCH_HEAD | tar -x -C publications
+            echo "adresse=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Une seule publication par jour
+        if: steps.relie.outputs.oui && env.MODE == 'publier'
+        id: jour
+        env:
+          ADRESSE: ${{ steps.historique.outputs.adresse }}
+        run: |
+          set -euo pipefail
+          dit=$(rythme outil/arteon.ry reprendre --publications=publications --adresse="$ADRESSE")
+          if [ -n "$dit" ]; then
+            echo "$dit" >> "$GITHUB_STEP_SUMMARY"
+            echo "fait=1" >> "$GITHUB_OUTPUT"
+            bash "$RUNNER_TEMP/envoyer.sh" publications "Historique du $(date -u +%Y-%m-%d)"
+          fi
+
+      - name: Tirer les œuvres et dessiner les images
+        if: steps.relie.outputs.oui && !steps.jour.outputs.fait
         id: tirage
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # L'historique et les images publiées sont sur la branche « publications ».
-          if git fetch -q --depth 1 origin publications:publications 2> /dev/null; then
-            git worktree add -q publications publications
-          else
-            git worktree add -q --orphan -b publications publications
-          fi
+          rm -rf publications/20*
           rythme outil/arteon.ry tirer --arteon=ARTEON --publications=publications \
-            --oeuvres="$OEUVRES" --langues="$LANGUES" > "$RUNNER_TEMP/resume.md"
-          cd publications
-          git add -A
-          git commit -q -m "Tirage du $(date -u +%Y-%m-%d)"
+            --oeuvres="$OEUVRES" --langue="$LANGUE" > "$RUNNER_TEMP/resume.md"
           # Un essai va sur une branche à part : il ne compte pas dans l'historique.
-          if [ "$MODE" = essai ]; then git push -q --force origin HEAD:apercu; else git push -q origin HEAD:publications; fi
-          adresse="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)"
-          echo "adresse=$adresse" >> "$GITHUB_OUTPUT"
+          branche=publications
+          if [ "$MODE" = essai ]; then branche=apercu; fi
+          bash "$RUNNER_TEMP/envoyer.sh" "$branche" "Tirage du $(date -u +%Y-%m-%d)"
+          adresse=$(tail -n 1 "$GITHUB_OUTPUT" | cut -d= -f2-)
           {
-            for image in $(python3 -c "import json; print(*[o['image'] for o in json.load(open('tirage.json'))['oeuvres']])"); do
+            for image in $(cd publications && ls 20*/*.jpg); do
               echo "<img src=\"$adresse/$image\" width=\"340\" alt=\"\">"
             done
             echo
             cat "$RUNNER_TEMP/resume.md"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Publier sur Instagram
-        if: steps.relie.outputs.oui && env.MODE == 'publier'
+      - name: Publier, puis mettre en story
+        if: steps.tirage.outcome == 'success' && env.MODE == 'publier'
         env:
           ADRESSE: ${{ steps.tirage.outputs.adresse }}
         run: |
           set -o pipefail
-          rythme outil/arteon.ry publier --publications=publications --adresse="$ADRESSE" --format="$FORMAT" | tee -a "$GITHUB_STEP_SUMMARY"
+          rythme outil/arteon.ry publier --publications=publications --adresse="$ADRESSE" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Même après une erreur : ce qui est en ligne ne doit pas être publié deux fois.
       - name: Garder l'historique
         if: always() && steps.tirage.outcome == 'success' && env.MODE == 'publier'
-        run: |
-          cd publications
-          git add -A
-          git diff --cached --quiet && exit 0
-          git commit -q -m "Historique du $(date -u +%Y-%m-%d)"
-          git push -q origin HEAD:publications
+        run: bash "$RUNNER_TEMP/envoyer.sh" publications "Historique du $(date -u +%Y-%m-%d)"
 
-      # Le jeton d'Instagram vaut 60 jours. Avec le secret JETON_GITHUB, il est prolongé ici.
+      # Le jeton d'Instagram vaut 60 jours. Avec le secret JETON_GITHUB, il est prolongé
+      # ici, chaque lundi.
       - name: Prolonger le jeton d'Instagram
-        if: always() && steps.tirage.outcome == 'success' && env.INSTAGRAM_TOKEN != ''
+        if: always() && steps.historique.outcome == 'success' && env.INSTAGRAM_TOKEN != ''
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.JETON_GITHUB }}
         run: |
+          [ "$(date -u +%u)" = 1 ] || exit 0
           if [ -z "$GH_TOKEN" ]; then
             echo "🔑 Le jeton d'Instagram n'est pas prolongé tout seul : secret JETON_GITHUB absent ([mode d'emploi]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY#prolonger-le-jeton))." >> "$GITHUB_STEP_SUMMARY"
             exit 0

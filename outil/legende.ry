@@ -1,6 +1,6 @@
-# Les légendes : le titre, l'artiste, la description dans les trois langues, le musée,
-# le crédit de la photographie et les mots-dièse. Instagram accepte 2 200 caractères,
-# et 1 000 pour le texte alternatif.
+# La légende de la publication : pour chaque œuvre, son titre, son artiste, son année et sa
+# description, puis le crédit de la photographie et les mots-dièse. Instagram accepte
+# 2 200 caractères, et 1 000 pour le texte alternatif de chaque image.
 
 maximum = 2200
 maximum_alternatif = 1000
@@ -33,17 +33,6 @@ fn _partager(textes place)
   values(coupes)
 end
 
-fn _mot_diese(texte)
-  mots = split_by(split_by(texte "[,(:]")[0] "[\\s'’.\\-–&/]+") |> filter(fn(m) = m != "" and all(chars(m) fn(c) = is_letter(c) or is_digit(c)))
-  if is_empty(mots) then "" else "#" + join(mots |> map(capitalize) "")
-end
-
-## Cinq mots-dièse au plus.
-fn mots_diese(o) = ["#ARTEON" _mot_diese(o.fr.artiste) _mot_diese(o.fr.mouvement) "#HistoireDeLArt" "#ArtHistory"]
-  |> filter(fn(m) = m != "" and len(m) <= 30)
-  |> unique
-  |> take(5)
-
 libre = ["" "CC0" "Domaine public"]
 
 ## Une photographie sous licence libre se cite : son auteur, sa licence, sa source.
@@ -52,48 +41,31 @@ fn credit(o) = if o.credit == "" and contains(libre o.licence) then "" else
     |> filter(fn(t) = t != "")
     |> join(" · "))
 
-fn _titre(o) = "« {o.fr.titre} »\n{o.fr.artiste}{if o.fr.annee == "" then "" else ", {o.fr.annee}"}"
+# Le début de la légende, selon le nombre d'œuvres.
+nombres = {
+  fr: ["Une" "Deux" "Trois" "Quatre" "Cinq" "Six" "Sept" "Huit" "Neuf" "Dix"]
+  en: ["One" "Two" "Three" "Four" "Five" "Six" "Seven" "Eight" "Nine" "Ten"]
+  es: ["Una" "Dos" "Tres" "Cuatro" "Cinco" "Seis" "Siete" "Ocho" "Nueve" "Diez"]
+}
 
-fn _entete(o langue) = match langue
-  "fr" -> "🇫🇷 "
-  "en" -> "🇬🇧 {o.en.titre}\n"
-  "es" -> "🇪🇸 {o.es.titre}\n"
-  _ -> ""
+fn _intro(langue n) = match langue
+  "en" -> "{nombres.en[n - 1]} work{if n == 1 then "" else "s"} from the ARTEON museum."
+  "es" -> "{nombres.es[n - 1]} obra{if n == 1 then "" else "s"} del museo ARTEON."
+  _ -> "{nombres.fr[n - 1]} œuvre{if n == 1 then "" else "s"} du musée ARTEON."
 end
 
-## La légende d'une œuvre publiée seule.
-fn seule(o langues)
-  tete = "🖼 {_titre(o)}"
-  pied = [
-    [if o.fr.technique == "" then "" else "🎨 " + o.fr.technique if o.fr.collection == "" then "" else "🏛 " + o.fr.collection]
-      |> filter(fn(t) = t != "")
-      |> join("\n")
-    credit(o)
-    join(mots_diese(o) " ")
-  ] |> filter(fn(t) = t != "") |> join("\n\n")
-  entetes = langues |> map(fn(l) = _entete(o l))
-  prises = len(tete) + len(pied) + sum(entetes |> map(len)) + 2 * (len(langues) + 2)
-  textes = _partager(langues |> map(fn(l) = o[l].description) maximum - 40 - prises)
-  corps = zip_with(entetes textes fn(e t) = e + t)
-  join([tete ..corps pied] "\n\n")
-end
-
-fn _intro(langue nombre) = match langue
-  "en" -> "🎲 {nombre} works drawn at random from ARTEON"
-  "es" -> "🎲 {nombre} obras al azar en ARTEON"
-  _ -> "🎲 {nombre} œuvres tirées au sort dans ARTEON"
-end
-
-## La légende d'un carrousel : chaque œuvre, son artiste et sa note, dans la première langue.
-fn carrousel(oeuvres langues)
-  langue = unwrap_or(first(langues) "fr")
+## La légende : chaque œuvre, son artiste et sa description, qui se partagent la place.
+fn publication(oeuvres langue)
   tete = _intro(langue len(oeuvres))
-  pied = "#ARTEON #HistoireDeLArt #ArtHistory #Museum"
-  titres = enumerate(oeuvres) |> map(fn([i o]) = "{i + 1}. {o[langue].titre}, {o[langue].artiste}")
+  pied = "#ARTEON #HistoireDeLArt #ArtHistory #Museum #Art"
+  titres = enumerate(oeuvres) |> map(fn([i o]) = do
+    t = o[langue]
+    "{i + 1}. {t.titre}\n{t.artiste}{if t.annee == "" then "" else ", {t.annee}"}"
+  end)
   credits = oeuvres |> map(fn(o) = if credit(o) == "" then "" else "\n" + credit(o))
   prises = len(tete) + len(pied) + sum(titres |> map(len)) + sum(credits |> map(len)) + 3 * (len(oeuvres) + 2)
-  notes = _partager(oeuvres |> map(fn(o) = o[langue].note) maximum - 40 - prises)
-  corps = zip(titres notes credits) |> map(fn([t n c]) = "{t}\n{n}{c}")
+  textes = _partager(oeuvres |> map(fn(o) = o[langue].description) maximum - 40 - prises)
+  corps = zip(titres textes credits) |> map(fn([t d c]) = "{t}\n{d}{c}")
   join([tete ..corps pied] "\n\n")
 end
 

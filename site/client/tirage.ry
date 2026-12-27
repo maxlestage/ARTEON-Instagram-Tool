@@ -1,5 +1,5 @@
-# Le tirage, dans le navigateur : sept œuvres au hasard sur le mur, et la publication de
-# celle qu'on touche. Rien n'est envoyé à Instagram : c'est un aperçu.
+# Le tirage, dans le navigateur : sept œuvres au hasard sur le mur, le carrousel qu'elles
+# forment, et la story du jour. Rien n'est envoyé à Instagram : c'est un aperçu.
 
 ## L'image publiée sur Instagram, en HTML : le logo, l'accroche, l'œuvre dans sa carte, les
 ## chiffres. Elle garde ses proportions à toutes les tailles (style.ry, « .affiche »).
@@ -15,11 +15,12 @@ fn affiche(a surtitre chiffres) = div({class: "affiche" lang: "fr"} [
   div({class: "a-chiffres"} (chiffres |> map(fn([n quoi]) = span([strong([n]) small([quoi])]))))
 ])
 
-type Message = Tirer | Melanger | Choisir(rang) | Aimer
+type Message = Tirer | Melanger | Choisir(rang) | Glisser(pas) | Aimer
 
-fn init(props) = {..props ordre: 0..6 choisie: 0 tour: 0 reste: 0 aime: false}
+fn init(props) = {..props ordre: 0..6 choisie: 0 tour: 0 serie: 0 reste: 0 aime: false}
 
-fn _au_hasard(etat) = 0..(len(etat.oeuvres) - 1) |> shuffle |> take(7)
+## Sept œuvres de sept artistes différents, comme l'outil.
+fn _au_hasard(etat) = 0..(len(etat.oeuvres) - 1) |> shuffle |> unique_by(fn(i) = etat.oeuvres[i].nom) |> take(7)
 
 fn update(etat message) = match message
   Tirer -> if etat.reste > 0 then etat else with_effects({..etat reste: 8 aime: false} [after(60 Melanger)])
@@ -27,14 +28,15 @@ fn update(etat message) = match message
     suite = {..etat ordre: _au_hasard(etat) reste: etat.reste - 1}
     if suite.reste > 0
       then with_effects(suite [after(60 + 22 * (8 - suite.reste) Melanger)])
-      else {..suite choisie: 0 tour: etat.tour + 1}
+      else {..suite choisie: 0 tour: etat.tour + 1 serie: etat.serie + 1}
   end
-  Choisir(rang) -> if etat.reste > 0 then etat else {..etat choisie: rang aime: false tour: etat.tour + 1}
+  Choisir(rang) -> if etat.reste > 0 or rang == etat.choisie then etat else {..etat choisie: rang tour: etat.tour + 1}
+  Glisser(pas) -> update(etat Choisir((etat.choisie + pas + 7) % 7))
   Aimer -> {..etat aime: not etat.aime}
 end
 
 ## Deux noms pour la même animation : en changer la fait repartir.
-fn _tour(etat) = if is_even(etat.tour) then "pair" else "impair"
+fn _tour(n) = if is_even(n) then "pair" else "impair"
 
 fn _tuile(etat rang) = do
   o = etat.oeuvres[etat.ordre[rang]]
@@ -50,13 +52,17 @@ end
 
 fn _publication(etat) = do
   o = etat.oeuvres[etat.ordre[etat.choisie]]
-  article({class: "publication {_tour(etat)}" "aria-live": "polite"} [
+  article({class: "publication {_tour(etat.tour)}" "aria-roledescription": "carrousel" "aria-live": "polite"} [
     div({class: "publication-tete"} [
       img({src: "/static/img/logo.webp" alt: "" width: 192 height: 192})
       strong("arteon.virtuel")
       span({class: "publication-rang"} "{etat.choisie + 1}/7")
     ])
-    div({class: "publication-image"} [affiche(o.affiche etat.surtitre etat.chiffres)])
+    div({class: "publication-image"} [
+      div({class: "carrousel" style: {"--c": etat.choisie}} (etat.ordre |> map(fn(i) = affiche(etat.oeuvres[i].affiche etat.surtitre etat.chiffres))))
+      button({type: "button" class: "cote avant" "aria-label": etat.textes.precedente on_click: Glisser(-1)} [span("‹")])
+      button({type: "button" class: "cote apres" "aria-label": etat.textes.suivante on_click: Glisser(1)} [span("›")])
+    ])
     div({class: "publication-actions"} [
       button({type: "button" class: if etat.aime then "coeur aime" else "coeur" "aria-pressed": if etat.aime then "true" else "false" "aria-label": etat.textes.aimer on_click: Aimer} [span({"aria-hidden": "true"} "♥")])
       span({class: "points" "aria-hidden": "true"} (0..6 |> map(fn(i) = span({class: if i == etat.choisie then "point actif" else "point"}))))
@@ -65,6 +71,42 @@ fn _publication(etat) = do
       p([strong([o.titre]) br() o.artiste])
       p([o.description])
       if o.credit == "" then () else p({class: "credit"} [o.credit])
+    ])
+  ])
+end
+
+# La mosaïque de la story, comme dans outil/cartes.ry : [colonne rang colonnes rangs].
+places = [[1 1 2 2] [3 1 1 1] [4 1 1 1] [3 2 1 1] [4 2 1 1] [1 3 2 1] [3 3 2 1]]
+
+## La story : les sept œuvres du tirage, les deux plus larges sur la dernière ligne.
+fn _story(etat) = do
+  tirees = etat.ordre |> map(fn(i) = etat.oeuvres[i])
+  proportion = fn(i) = tirees[i].affiche.largeur / tirees[i].affiche.hauteur
+  larges = 0..6 |> sort_by(fn(i) = -proportion(i)) |> take(2)
+  rangs = [..(0..6 |> reject(fn(i) = contains(larges i))) ..larges]
+  noms = unique(tirees |> map(fn(o) = o.nom))
+  moitie = (len(noms) + 1) // 2
+  div({class: "histoire {_tour(etat.serie)}"} [
+    h3([etat.textes.story])
+    div({class: "affiche story" lang: "fr"} [
+      span({class: "jauge" "aria-hidden": "true"})
+      div({class: "s-corps"} [
+        div({class: "a-tete"} [img({src: "/static/img/logo.webp" alt: "" width: 192 height: 192}) span("ARTEON")])
+        p({class: "a-surtitre"} [etat.surtitre])
+        p({class: "a-accroche" style: {"--t": 54}} [etat.accroche])
+        div({class: "s-carte"} [
+          div({class: "mosaique"} (zip(rangs places) |> enumerate |> map(fn([n [i [c r cs rs]]]) = img({
+            src: tirees[i].affiche.image
+            alt: tirees[i].titre
+            width: tirees[i].affiche.largeur
+            height: tirees[i].affiche.hauteur
+            style: {"grid-area": "{r}/{c}/span {rs}/span {cs}" "--i": n}
+          }))))
+          p([join(take(noms moitie) " · ")])
+          p([join(drop(noms moitie) " · ")])
+        ])
+        div({class: "a-chiffres"} (etat.chiffres |> map(fn([n quoi]) = span([strong([n]) small([quoi])]))))
+      ])
     ])
   ])
 end
@@ -79,6 +121,7 @@ fn view(etat) = div({class: "tirage"} [
     p({class: "aide"} etat.textes.aide)
   ])
   _publication(etat)
+  _story(etat)
 ])
 
 component = {name: "tirage" init update view}

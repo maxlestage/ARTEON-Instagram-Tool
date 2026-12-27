@@ -81,9 +81,9 @@ fn _pied(lang actuel) = do
         div({class: "pied-appel"} [
           h3([t("Une nouvelle série ?" "A new series?" "¿Una nueva serie?")])
           p([t(
-            "Sur la page GitHub de l'outil, touchez « Run workflow » : sept œuvres partent sur le compte."
-            "On the tool's GitHub page, tap “Run workflow”: seven works go out to the account."
-            "En la página de GitHub de la herramienta, toque «Run workflow»: siete obras salen hacia la cuenta."
+            "Sur la page GitHub de l'outil, touchez « Run workflow » : un carrousel de sept œuvres part sur le compte."
+            "On the tool's GitHub page, tap “Run workflow”: a carousel of seven works goes out to the account."
+            "En la página de GitHub de la herramienta, toque «Run workflow»: un carrusel de siete obras sale hacia la cuenta."
           )])
           a({class: "bouton plein" href: commun.publier rel: "noopener"} [t("Lancer une publication" "Start a post" "Lanzar una publicación") icones.fleche])
         ])

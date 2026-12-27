@@ -1,6 +1,7 @@
 # L'outil Instagram d'ARTEON : 7 œuvres au hasard, avec leur description et leur artiste.
 #
 #   rythme outil/arteon.ry tirer     --arteon=../ARTEON --publications=publications
+#   rythme outil/arteon.ry reprendre --publications=publications --adresse=https://...
 #   rythme outil/arteon.ry publier   --publications=publications --adresse=https://...
 #   rythme outil/arteon.ry jeton     --sortie=nouveau-jeton
 #
@@ -37,8 +38,8 @@ fn tirer(o)
   publications = _option(o "publications" "publications")
   nombre = parse_int(_option(o "nombre" "7"))?
   if nombre < 1 or nombre > 10 then return Err("--nombre va de 1 à 10")
-  langues = _liste(_option(o "langues" "fr,en,es")) |> filter(fn(l) = contains(oeuvres.langues l))
-  if is_empty(langues) then return Err("--langues : fr, en ou es, séparés par des virgules")
+  langue = _option(o "langue" "fr")
+  if not contains(oeuvres.langues langue) then return Err("--langue : fr, en ou es")
   toutes = oeuvres.toutes(arteon)?
   deja = _lire_json("{publications}/historique.json" []) |> flat_map(fn(p) = p.oeuvres |> map(fn(x) = x.id))
   voulues = _liste(_option(o "oeuvres" ""))
@@ -58,74 +59,83 @@ fn tirer(o)
       titre: oeuvre.fr.titre
       artiste: oeuvre.fr.artiste
       image: fichier
-      legende: legende.seule(oeuvre langues)
       alternatif: legende.alternatif(oeuvre)
     })
   end
+  texte = legende.publication(choix langue)
+  histoire = if len(choix) == 7 then "{nom}/story.jpg" else ""
+  if histoire != "" then cartes.story(choix |> map(fn(x) = {source: "{arteon}/{x.image}" artiste: x.fr.artiste}) "{publications}/{histoire}")?
   _ecrire_json("{publications}/tirage.json" {
     date: nom
     oeuvres: fiches
-    carrousel: legende.carrousel(choix langues)
+    legende: texte
+    story: histoire
   })?
-  Ok(_resume(fiches))
+  Ok(_resume(fiches texte))
 end
 
-fn _resume(fiches) = "## 🎲 {len(fiches)} œuvres tirées\n\n" + (enumerate(fiches)
-  |> map(fn([i f]) = "### {i + 1}. {f.titre}\n**{f.artiste}** · `{f.id}`\n\n<details><summary>Légende</summary>\n\n{replace(f.legende "\n" "  \n")}\n\n</details>\n")
-  |> join("\n"))
+fn _resume(fiches texte) = do
+  liste = enumerate(fiches) |> map(fn([i f]) = "{i + 1}. **{f.titre}**, {f.artiste} · `{f.id}`") |> join("\n")
+  "## 🎲 {len(fiches)} œuvres tirées\n\n{liste}\n\n### La légende\n\n{replace(texte "\n" "  \n")}\n"
+end
 
 fn _jeton() = match env("INSTAGRAM_TOKEN")
   Some(j) if trim(j) != "" -> Ok(trim(j))
   _ -> Err("le secret INSTAGRAM_TOKEN manque (README.md, « Relier Instagram »)")
 end
 
-## Garde ce qui vient d'être publié : ces œuvres ne reviendront pas au prochain tirage.
-fn _retenir(publications date format publiees)
+## Écrit la publication du jour en tête de l'historique.
+fn _retenir(publications publication)
   chemin = "{publications}/historique.json"
-  passe = _lire_json(chemin []) |> reject(fn(p) = p.date == date)
-  _ecrire_json(chemin [{date: date format: format oeuvres: publiees} ..passe])
+  passe = _lire_json(chemin []) |> reject(fn(p) = p.date == publication.date)
+  _ecrire_json(chemin [publication ..passe])
 end
 
-## Publie le dernier tirage.
+## Une seule publication par jour. Rend un texte vide si rien n'est en ligne aujourd'hui ;
+## sinon le dit, après avoir publié la story si elle manquait.
+fn reprendre(o)
+  publications = _option(o "publications" "publications")
+  passe = _lire_json("{publications}/historique.json" [])
+  jour = slice(_aujourdhui() 0 10)
+  if is_empty(passe) or not starts_with(passe[0].date jour) then return Ok("")
+  fiche = passe[0]
+  tirage = _lire_json("{publications}/tirage.json" {date: "" story: ""})
+  if fiche.story != "" or tirage.date != fiche.date or tirage.story == "" then return Ok("✅ La publication du jour est déjà en ligne : {fiche.lien}")
+  jeton = _jeton()?
+  compte = instagram.compte(jeton)?
+  adresse = remove_suffix(_option(o "adresse" "") "/")
+  story = instagram.publier_story(jeton compte.user_id "{adresse}/{tirage.story}")?
+  _retenir(publications {..fiche story: story.media})?
+  Ok("✅ La publication du jour était en ligne : {fiche.lien}\n✅ Sa story l'est maintenant")
+end
+
+## Publie le dernier tirage : un carrousel, puis sa story.
 fn publier(o)
   publications = _option(o "publications" "publications")
   adresse = remove_suffix(_option(o "adresse" "") "/")
   if adresse == "" then return Err("--adresse : l'adresse publique du dossier des images")
-  format = _option(o "format" "separees")
-  if not contains(["separees" "carrousel"] format) then return Err("--format : separees ou carrousel")
   tirage = and_then(read_file("{publications}/tirage.json") parse_json)?
   jeton = _jeton()?
   compte = instagram.compte(jeton)?
-  print("Compte : @{compte.username}")
-  if format == "carrousel" and len(tirage.oeuvres) > 1
-    then _publier_carrousel(jeton compte publications adresse tirage)
-    else _publier_separees(jeton compte publications adresse tirage)
-end
-
-fn _fiche(f publie) = {id: f.id titre: f.titre artiste: f.artiste image: f.image media: publie.media lien: publie.lien}
-
-fn _publier_carrousel(jeton compte publications adresse tirage)
   images = tirage.oeuvres |> map(fn(f) = {url: "{adresse}/{f.image}" alternatif: f.alternatif})
-  publie = instagram.publier_carrousel(jeton compte.user_id images tirage.carrousel)?
-  _retenir(publications tirage.date "carrousel" tirage.oeuvres |> map(fn(f) = _fiche(f publie)))?
-  Ok("✅ Un carrousel de {len(images)} œuvres sur @{compte.username} : {publie.lien}")
-end
-
-fn _publier_separees(jeton compte publications adresse tirage)
-  publiees = []
-  for f in tirage.oeuvres do
-    match instagram.publier_image(jeton compte.user_id "{adresse}/{f.image}" f.legende f.alternatif)
-      Ok(publie) -> do
-        publiees = push(publiees _fiche(f publie))
-        # Écrit après chaque œuvre : un arrêt au milieu n'oublie rien de ce qui est en ligne.
-        _retenir(publications tirage.date "separees" publiees)?
-        print("✅ {f.titre}, {f.artiste} {publie.lien}")
-      end
-      # On s'arrête à la première erreur : les suivantes auraient la même cause.
-      Err(e) -> return Err("« {f.titre} » n'est pas publiée ({len(publiees)} sur {len(tirage.oeuvres)} l'étaient) : {e}")
+  publiee = instagram.publier_carrousel(jeton compte.user_id images tirage.legende)?
+  fiche = {
+    date: tirage.date
+    lien: publiee.lien
+    story: ""
+    oeuvres: tirage.oeuvres |> map(fn(f) = {id: f.id titre: f.titre artiste: f.artiste})
+  }
+  # Écrit aussitôt : une story refusée ne doit pas faire oublier ce qui est en ligne.
+  _retenir(publications fiche)?
+  print("✅ {len(images)} œuvres en une publication sur @{compte.username} : {publiee.lien}")
+  if tirage.story == "" then return Ok("Pas de story : elle montre sept œuvres")
+  match instagram.publier_story(jeton compte.user_id "{adresse}/{tirage.story}")
+    Ok(story) -> do
+      _retenir(publications {..fiche story: story.media})?
+      Ok("✅ La story est en ligne")
     end
+    Err(e) -> Err("la publication est en ligne, mais pas la story : {e}")
   end
-  Ok("✅ {len(publiees)} œuvres publiées sur @{compte.username}")
 end
 
 ## Prolonge le jeton de 60 jours et l'écrit dans un fichier, jamais à l'écran.
@@ -137,10 +147,11 @@ fn jeton(o)
   Ok("🔑 Jeton prolongé de {neuf.expires_in // 86400} jours")
 end
 
-aide = "Commandes : tirer, publier, jeton (voir l'en-tête de outil/arteon.ry)"
+aide = "Commandes : tirer, reprendre, publier, jeton (voir l'en-tête de outil/arteon.ry)"
 
 fn _lancer(o) = match o.args
   ["tirer"] -> tirer(o)
+  ["reprendre"] -> reprendre(o)
   ["publier"] -> publier(o)
   ["jeton"] -> jeton(o)
   _ -> Err(aide)

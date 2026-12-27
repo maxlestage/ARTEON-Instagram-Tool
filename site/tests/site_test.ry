@@ -39,9 +39,10 @@ end
 
 test "l'affiche du site a les chiffres et l'accroche de l'image publiée, sans adresse"
   page = client.get("/").body
-  for texte in ["Un musée virtuel en 3D" "Ce soir, la Nuit étoilée." "166\u{202f}904" "50\u{202f}838" "salles en 3D"] do
+  for texte in ["Un musée virtuel en 3D" "<p class=\"a-accroche\"" "166\u{202f}904" "50\u{202f}838" "salles en 3D"] do
     assert(contains(page texte) texte)
   end
+  for lang in ["/" "/en/" "/es/"] do assert(not contains(client.get(lang).body "Ce soir") lang) end
   assert(not contains(page "Visiter") "l'adresse ne doit pas figurer sur l'affiche")
 end
 

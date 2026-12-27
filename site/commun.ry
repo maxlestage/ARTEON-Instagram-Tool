@@ -38,7 +38,7 @@ fn image(o) = "/static/oeuvres/{o.image}"
 ## Le texte d'une affiche, et la taille de chaque ligne pour qu'elle tienne (en pixels de
 ## l'image publiée, large de 1080).
 fn affiche(o) = do
-  accroche = cartes.accroche(reglages.accroche o.fr.titre)
+  accroche = cartes.accroche(o.fr.titre)
   auteur = [o.fr.artiste o.fr.annee] |> filter(fn(t) = t != "") |> join(", ")
   detail = [auteur o.fr.collection] |> filter(fn(t) = t != "") |> join(" · ")
   taille = fn(texte pleine place) = min(pleine round(place / (0.51 * len(texte)) 1))

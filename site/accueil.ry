@@ -30,9 +30,9 @@ fn _ouverture(t) = section({class: "ouverture" "aria-labelledby": "titre"} [
         ["Siete obras" "al azar," "en Instagram."]
       )))
       p({class: "appel"} [t(
-        "Un bouton sur votre téléphone. L'outil tire sept œuvres du musée ARTEON, dessine leur image, écrit leur description et publie le tout sur votre compte."
-        "One button on your phone. The tool draws seven works from the ARTEON museum, designs their image, writes their description and posts it all to your account."
-        "Un botón en su móvil. La herramienta elige siete obras del museo ARTEON, dibuja su imagen, escribe su descripción y lo publica todo en su cuenta."
+        "Chaque jour, l'outil tire sept œuvres du musée ARTEON, dessine leurs images, écrit leurs descriptions, et publie le tout dans un seul carrousel, avec sa story."
+        "Every day, the tool draws seven works from the ARTEON museum, designs their images, writes their descriptions, and shares them all in a single carousel, with its story."
+        "Cada día, la herramienta elige siete obras del museo ARTEON, dibuja sus imágenes, escribe sus descripciones y lo publica todo en un solo carrusel, con su historia."
       )])
       div({class: "boutons"} [
         a({class: "bouton plein" href: "#tirage"} [t("Essayer le tirage" "Try the draw" "Probar el sorteo") icones.fleche])
@@ -54,25 +54,30 @@ fn _tirage(t lang) = section({id: "tirage"} [div({class: "large"} [
   _intro(
     t("Tirez vos sept œuvres" "Draw your seven works" "Saque sus siete obras")
     t(
-      "Chaque tirage donne une autre semaine. Touchez une œuvre pour voir sa publication, avec l'image exacte que l'outil envoie."
-      "Every draw gives a different week. Tap a work to see its post, with the exact image the tool sends."
-      "Cada sorteo da otra semana. Toque una obra para ver su publicación, con la imagen exacta que envía la herramienta."
+      "Chaque jour a son tirage. Faites défiler le carrousel des sept œuvres, puis descendez jusqu'à la story."
+      "Every day has its own draw. Flick through the carousel of seven works, then scroll down to the story."
+      "Cada día tiene su sorteo. Recorra el carrusel de las siete obras y baje hasta la historia."
     ))
   island(tirage.component {
     oeuvres: commun.oeuvres |> map(fn(o) = {
       affiche: commun.affiche(o)
       titre: o[lang].titre
+      nom: o.fr.artiste
       artiste: "{o[lang].artiste}{if o[lang].annee == "" then "" else ", {o[lang].annee}"}"
       description: o[lang].description
       credit: _credit(o)
     })
     surtitre: commun.reglages.surtitre
     chiffres: commun.chiffres
+    accroche: "Sept œuvres."
     textes: {
       tirer: t("Tirer sept œuvres" "Draw seven works" "Sacar siete obras")
       melange: t("On mélange…" "Shuffling…" "Mezclando…")
       aide: t("C'est un aperçu : rien n'est envoyé à Instagram depuis cette page." "This is a preview: nothing is sent to Instagram from this page." "Es una vista previa: nada se envía a Instagram desde esta página.")
+      precedente: t("Œuvre précédente" "Previous work" "Obra anterior")
+      suivante: t("Œuvre suivante" "Next work" "Obra siguiente")
       aimer: t("J'aime" "Like" "Me gusta")
+      story: t("Et la story du jour" "And the story of the day" "Y la historia del día")
     }
   })
 ])])
@@ -100,24 +105,27 @@ fn _etapes(t) = do
         "Seven works by seven different artists, taken from every exhibition. Works already posted only come back once all the others have been shown."
         "Siete obras de siete artistas distintos, de todas las exposiciones. Las ya publicadas solo vuelven cuando han pasado todas las demás."
       ) div({class: "casier"} (slice(commun.oeuvres 7 19) |> enumerate |> map(fn([i o]) = vignette(ordre[i] - 7 o)))))
-      _etape(1 t("Il dessine l'image" "It designs the image" "Dibuja la imagen") t(
-        "Le logo, « Ce soir, la Nuit étoilée. », l'œuvre entière dans sa carte blanche, son cartel et les chiffres du musée : toujours la même mise en page."
-        "The logo, “Ce soir, la Nuit étoilée.”, the whole work in its white card, its label and the museum's figures: always the same layout."
-        "El logo, «Ce soir, la Nuit étoilée.», la obra entera en su tarjeta blanca, su cartela y las cifras del museo: siempre la misma composición."
+      _etape(1 t("Il dessine les images" "It designs the images" "Dibuja las imágenes") t(
+        "Le logo, le titre, l'œuvre entière dans sa carte blanche, son cartel et les chiffres du musée : toujours la même mise en page."
+        "The logo, the title, the whole work in its white card, its label and the museum's figures: always the same layout."
+        "El logo, el título, la obra entera en su tarjeta blanca, su cartela y las cifras del museo: siempre la misma composición."
       ) div({class: "compose affiche-seule"} [_affiche(commun.oeuvres[2])]))
       _etape(2 t("Il écrit la légende" "It writes the caption" "Escribe la leyenda") t(
-        "Le titre, l'artiste, l'année, la description en français, en anglais et en espagnol, le musée, le crédit de la photographie et cinq mots-dièse."
-        "The title, the artist, the year, the description in French, English and Spanish, the museum, the photo credit and five hashtags."
-        "El título, el artista, el año, la descripción en francés, inglés y español, el museo, el crédito de la fotografía y cinco etiquetas."
+        "Pour chacune des sept œuvres : son titre, son artiste, son année et sa description. En français, en anglais ou en espagnol, au choix."
+        "For each of the seven works: its title, its artist, its year and its description. In French, English or Spanish, as you choose."
+        "Para cada una de las siete obras: su título, su artista, su año y su descripción. En francés, inglés o español, a elegir."
       ) ul({class: "ecrit"} (commun.langues |> enumerate |> map(fn([i [code _]]) = li([
         h("b" [upper(code)])
         span({style: {"--i": i} lang: code} [commun.oeuvres[2][code].titre + ", " + commun.oeuvres[2][code].artiste])
       ])))))
       _etape(3 t("Il publie" "It posts" "Publica") t(
-        "Sept publications, ou un seul carrousel si vous préférez. L'outil note ce qui est en ligne et s'arrête proprement si Instagram refuse."
-        "Seven posts, or a single carousel if you prefer. The tool records what is online and stops cleanly if Instagram refuses."
-        "Siete publicaciones, o un solo carrusel si lo prefiere. La herramienta anota lo que está en línea y se detiene limpiamente si Instagram lo rechaza."
-      ) div({class: "grille"} [..(take(commun.oeuvres 7) |> enumerate |> map(fn([i o]) = _affiche_n(o i))) span({class: "coche"} "✓")]))
+        "Un carrousel des sept œuvres, à faire défiler du doigt, puis la story du jour. Une fois par jour, jamais deux."
+        "A carousel of the seven works to swipe through, then the story of the day. Once a day, never twice."
+        "Un carrusel con las siete obras, que se desliza con el dedo, y después la historia del día. Una vez al día, nunca dos."
+      ) div({class: "envoi"} [
+        div({class: "glisse"} [div({class: "bande"} (take(commun.oeuvres 7) |> map(_affiche)))])
+        span({class: "anneau"} [img({src: "/static/img/logo.webp" alt: "" width: 192 height: 192})])
+      ]))
     ])
   ])])
 end
@@ -172,8 +180,8 @@ fn _telephone(t) = do
       ol({class: "gestes"} [
         geste(t("Ouvrez la page de publication" "Open the posting page" "Abra la página de publicación") t("Le bouton jaune de ce site y mène directement." "The yellow button on this site takes you straight there." "El botón amarillo de este sitio lleva directamente a ella."))
         geste(t("Touchez « Run workflow »" "Tap “Run workflow”" "Toque «Run workflow»") t("Choisissez « essai » pour voir les images d'abord, « publier » pour les envoyer." "Choose “essai” to see the images first, “publier” to send them." "Elija «essai» para ver primero las imágenes, «publier» para enviarlas."))
-        geste(t("Regardez les images" "Look at the images" "Mire las imágenes") t("Le résumé montre les sept œuvres et leurs légendes." "The summary shows the seven works and their captions." "El resumen muestra las siete obras y sus leyendas."))
-        geste(t("Ou ne faites rien" "Or do nothing" "O no haga nada") t("Une fois Instagram relié, une série part toute seule chaque lundi." "Once Instagram is connected, a series goes out by itself every Monday." "Una vez conectado Instagram, una serie sale sola cada lunes."))
+        geste(t("Regardez les images" "Look at the images" "Mire las imágenes") t("Le résumé montre les sept œuvres, la story et la légende." "The summary shows the seven works, the story and the caption." "El resumen muestra las siete obras, la historia y la leyenda."))
+        geste(t("Ou ne faites rien" "Or do nothing" "O no haga nada") t("Une fois Instagram relié, la publication et sa story partent toutes seules, chaque jour en début de soirée." "Once Instagram is connected, the post and its story go out by themselves, every day in the early evening." "Una vez conectado Instagram, la publicación y su historia salen solas, cada día al final de la tarde."))
       ])
       div({class: "boutons"} [
         a({class: "bouton plein" href: commun.publier rel: "noopener"} [t("Lancer une publication" "Start a post" "Lanzar una publicación") icones.fleche])
@@ -230,9 +238,9 @@ fn _questions(t) = do
         "No. La herramienta usa un token que usted crea en el sitio de Meta. Se guarda en los secretos de GitHub, nunca se muestra y puede revocarse en cualquier momento."
       ))
       question(t("Quel compte Instagram faut-il ?" "Which Instagram account do I need?" "¿Qué cuenta de Instagram hace falta?") t(
-        "Un compte professionnel, créateur ou entreprise. C'est gratuit et se change dans les réglages d'Instagram : la publication automatique n'existe pas pour les comptes personnels."
-        "A professional account, creator or business. It is free and can be changed in Instagram's settings: automatic posting does not exist for personal accounts."
-        "Una cuenta profesional, de creador o de empresa. Es gratis y se cambia en los ajustes de Instagram: la publicación automática no existe para las cuentas personales."
+        "Un compte professionnel, de préférence « entreprise » pour la story. C'est gratuit et se change dans les réglages d'Instagram : la publication automatique n'existe pas pour les comptes personnels."
+        "A professional account, preferably “business” for the story. It is free and can be changed in Instagram's settings: automatic posting does not exist for personal accounts."
+        "Una cuenta profesional, preferiblemente «empresa» para la historia. Es gratis y se cambia en los ajustes de Instagram: la publicación automática no existe para las cuentas personales."
       ))
       question(t("Puis-je choisir les œuvres ?" "Can I choose the works?" "¿Puedo elegir las obras?") t(
         "Oui. Au lancement, écrivez leurs identifiants dans le champ « œuvres ». Laissez-le vide pour un tirage au sort."
@@ -261,9 +269,9 @@ end
 fn page_accueil(lang) = do
   t = commun.parle(lang)
   description = t(
-    "Un bouton sur votre téléphone, et sept œuvres d'art tirées au hasard sont publiées sur Instagram, avec leur image, leur description et leur artiste."
-    "One button on your phone, and seven artworks drawn at random are posted on Instagram, with their image, their description and their artist."
-    "Un botón en su móvil y siete obras de arte elegidas al azar se publican en Instagram, con su imagen, su descripción y su artista.")
+    "Chaque jour, un carrousel de sept œuvres d'art tirées au hasard sur Instagram, avec leur image, leur description et leur artiste, et sa story."
+    "Every day, a carousel of seven artworks drawn at random on Instagram, with their image, their description and their artist, and its story."
+    "Cada día, un carrusel de siete obras de arte elegidas al azar en Instagram, con su imagen, su descripción y su artista, y su historia.")
   mise_en_page.document(lang "/" {
     titre: t("ARTEON 7 : sept œuvres au hasard sur Instagram" "ARTEON 7: seven random artworks on Instagram" "ARTEON 7: siete obras al azar en Instagram")
     description: description
