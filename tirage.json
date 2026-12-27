@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-27-212601",
+  "oeuvres": [
+    {
+      "id": "venise/reve-sainte-ursule",
+      "titre": "Le Rêve de sainte Ursule",
+      "artiste": "Vittore Carpaccio",
+      "image": "2026-12-27-212601/1.jpg",
+      "alternatif": "Le Rêve de sainte Ursule, Vittore Carpaccio. Une chambre claire et rangée, vue comme une scène de théâtre. À gauche, sous un baldaquin rouge, Ursule dort dans un grand lit, la joue posée sur la main, couverte d'un drap blanc et d'une couverture rouge. Sa couronne est posée au pied du lit. Au fond, deux fenêtres cintrées laissent voir des plantes en pot ; une porte entrouverte donne sur une autre pièce. Aux murs, des statuettes, une applique, des armoires ouvertes. À droite, sur une petite table, un livre ouvert et un sablier. Par la porte, un ange blond, en robe bleue, vient d'entrer, une palme à la main ; la lumière du matin entre avec lui et dessine sur le sol une large tache dorée. Au premier plan, presque caché, un petit chien dort."
+    },
+    {
+      "id": "renoir/danse-campagne",
+      "titre": "Danse à la campagne",
+      "artiste": "Pierre-Auguste Renoir",
+      "image": "2026-12-27-212601/2.jpg",
+      "alternatif": "Danse à la campagne, Pierre-Auguste Renoir. En plein air, sous les arbres d'une guinguette, un couple danse au premier plan. La jeune femme, en robe blanche semée de petites fleurs rouges, coiffée d'un chapeau rouge, tient un éventail ouvert ; elle tourne vers nous un visage rieur, aux joues rondes et rosies. Son cavalier, en costume bleu, la serre contre lui et enfouit presque son visage barbu contre elle. Son chapeau de paille est tombé sur le sol, à leurs pieds. À gauche, sur une table, restent un verre, une serviette froissée et des couverts, traces d'un repas qui s'achève. Derrière eux, le feuillage forme un fond vert et lumineux. Comme dans son pendant, les deux figures, presque grandeur nature, remplissent toute la hauteur de la toile."
+    },
+    {
+      "id": "art-et-science/puce-micrographia",
+      "titre": "La Puce (Micrographia, schéma XXXIV)",
+      "artiste": "Robert Hooke",
+      "image": "2026-12-27-212601/3.jpg",
+      "alternatif": "La Puce (Micrographia, schéma XXXIV), Robert Hooke. Une puce, vue de profil, occupe toute la feuille. Son corps ovale est fait d'anneaux qui se chevauchent comme les plaques d'une armure, hérissés de soies raides plantées en rangées. La tête, petite, porte un œil rond et des pièces buccales pointues ; les pattes, articulées, sont couvertes de poils et terminées par des griffes recourbées. Les pattes arrière, très longues et repliées sous le corps, laissent deviner la puissance du saut. Des lettres capitales, de A à L, sont posées sur les différentes parties du corps et renvoient à la description du texte. Il n'y a ni ombre portée ni décor : l'insecte est seul, comme suspendu sur la page blanche."
+    },
+    {
+      "id": "mode-costume/robe-empire",
+      "titre": "Robe du soir à la taille haute",
+      "artiste": "Couturières anonymes",
+      "image": "2026-12-27-212601/4.jpg",
+      "alternatif": "Robe du soir à la taille haute, Couturières anonymes. Sur un mannequin coiffé d'un turban, une robe blanche tombe droit jusqu'au sol. La taille est placée très haut, juste sous la poitrine, et marquée par une bande brodée. Le décolleté carré est large et bas ; les manches sont de courts ballons froncés, terminés par un petit volant. Devant, une colonne de rosaces brodées, reliées les unes aux autres, descend de la ceinture jusqu'à l'ourlet, où elle s'épanouit en une bordure de feuillages. Derrière, la robe s'allonge en une longue traîne arrondie, elle aussi bordée de broderie, qui s'étale sur le sol. Sous l'ourlet pointe un petit soulier plat. Pour la présenter, le musée a habillé le mannequin de longs gants, d'un collier de perles et d'un éventail doré, comme pour une soirée."
+    },
+    {
+      "id": "manuscrits-textiles/souvigny-creation",
+      "titre": "Bible de Souvigny : la Création",
+      "artiste": "Enlumineurs de la Bible de Souvigny",
+      "image": "2026-12-27-212601/5.jpg",
+      "alternatif": "Bible de Souvigny : la Création, Enlumineurs de la Bible de Souvigny. À gauche de la page, huit cases bordées de bleu et de rouge forment une colonne d'images ; à droite, une colonne de texte s'ouvre sur les mots IN PRINCIPIO, « Au commencement ». Les six premières cases montrent les jours de la Création. Dans chacune, le Créateur, sous les traits du Christ, apparaît à mi-corps dans un arc de ciel : il plane au-dessus des eaux où se tient la colombe de l'Esprit, sépare les eaux, fait pousser les arbres, tient le soleil et la lune, puis fait naître les oiseaux, les poissons et les animaux de la terre. Les deux dernières cases racontent l'homme : Dieu tire Ève du côté d'Adam endormi, puis Adam et Ève, nus, se tiennent de part et d'autre de l'arbre où s'enroule le serpent."
+    },
+    {
+      "id": "art-contemporain/victoire",
+      "titre": "La Victoire",
+      "artiste": "Augustus Saint-Gaudens",
+      "image": "2026-12-27-212601/6.jpg",
+      "alternatif": "La Victoire, Augustus Saint-Gaudens. Une femme ailée, vêtue d'une longue robe qui flotte derrière elle, avance d'un pas décidé sur un rocher. Tout le bronze est doré. Son bras droit se tend vers l'avant et vers le haut, comme pour montrer le chemin ; de l'autre main, elle serre contre sa poitrine une longue palme, d'un métal plus sombre. Une couronne de laurier retient ses cheveux noués. Ses grandes ailes, aux plumes finement ciselées, s'ouvrent dans son dos. Le vent plaque la robe contre ses jambes et la fait claquer en arrière, découvrant un pied chaussé d'une sandale. Vue de profil sur la photographie, la figure dessine une grande diagonale, du poing tendu à la pointe des ailes. Sur l'avant de la base, on devine une inscription gravée."
+    },
+    {
+      "id": "lumieres/raie",
+      "titre": "La Raie",
+      "artiste": "Jean Siméon Chardin",
+      "image": "2026-12-27-212601/7.jpg",
+      "alternatif": "La Raie, Jean Siméon Chardin. Sur une table de pierre, dans une cuisine sombre, une raie pend à un crochet, au centre, sa face blanche tournée vers nous et son ventre ouvert, rouge et nacré. Sa bouche et ses narines dessinent un étrange visage, presque humain. À gauche, un chat au poil hérissé pose les pattes sur un tas d'huîtres ouvertes, attiré par la nourriture, près d'un bouquet de ciboules. Sous la raie, deux poissons. À droite, une nappe blanche froissée, un poêlon de cuivre, une bouteille, un pichet de grès vernissé vert sombre, une écumoire et un couteau dont le manche dépasse de la table. Le fond est un mur de pierre brun, sans fenêtre ni décor, où la lumière s'accroche par endroits."
+    }
+  ],
+  "legende": "Sept œuvres du musée ARTEON.\n\n1. Le Rêve de sainte Ursule\nVittore Carpaccio, 1495\nUne chambre claire et rangée, vue comme une scène de théâtre. À gauche, sous un baldaquin rouge, Ursule dort dans un grand lit, la joue posée sur la main, couverte d'un drap blanc et d'une couverture rouge.\n\n2. Danse à la campagne\nPierre-Auguste Renoir, 1883\nEn plein air, sous les arbres d'une guinguette, un couple danse au premier plan. La jeune femme, en robe blanche semée de petites fleurs rouges, coiffée d'un chapeau rouge, tient un éventail ouvert ; elle tourne vers nous un visage rieur, aux joues…\n\n3. La Puce (Micrographia, schéma XXXIV)\nRobert Hooke, 1665\nUne puce, vue de profil, occupe toute la feuille. Son corps ovale est fait d'anneaux qui se chevauchent comme les plaques d'une armure, hérissés de soies raides plantées en rangées.\n\n4. Robe du soir à la taille haute\nCouturières anonymes, 1804–1805\nSur un mannequin coiffé d'un turban, une robe blanche tombe droit jusqu'au sol. La taille est placée très haut, juste sous la poitrine, et marquée par une bande brodée. Le décolleté carré est large et bas ; les manches sont de courts ballons froncés, terminés par un petit volant.\n\n5. Bible de Souvigny : la Création\nEnlumineurs de la Bible de Souvigny, fin du XIIᵉ siècle\nÀ gauche de la page, huit cases bordées de bleu et de rouge forment une colonne d'images ; à droite, une colonne de texte s'ouvre sur les mots IN PRINCIPIO, « Au commencement ». Les six premières cases montrent les jours de la Création.\n\n6. La Victoire\nAugustus Saint-Gaudens, 1892–1903\nUne femme ailée, vêtue d'une longue robe qui flotte derrière elle, avance d'un pas décidé sur un rocher. Tout le bronze est doré.\n📷 Photo : Metropolitan Museum of Art · CC0 · https://www.metmuseum.org/art/collection/search/12019\n\n7. La Raie\nJean Siméon Chardin, vers 1725–1726\nSur une table de pierre, dans une cuisine sombre, une raie pend à un crochet, au centre, sa face blanche tournée vers nous et son ventre ouvert, rouge et nacré.\n\n#ARTEON #HistoireDeLArt #ArtHistory #Museum #Art",
+  "story": "2026-12-27-212601/story.jpg"
+}
