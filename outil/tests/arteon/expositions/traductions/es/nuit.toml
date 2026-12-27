@@ -1,0 +1,78 @@
+# Une exposition d'essai.
+[exposition]
+titre = "Lienzos"
+artiste = "Pintor zéro"
+mouvement = "Impressionnisme"
+couleur = "#2f7d6d"
+
+[[salles]]
+nom = "Salle"
+portes = ["sud", { mur = "est", position = -5 }]
+
+[[oeuvres]]
+titre = "Lienzo n° 6"
+artiste = "Pintor 6"
+annee = "1906"
+image = "toile-6.jpg"
+technique = "Óleo sobre lienzo"
+collection = "Museo de prueba"
+note = "Lienzo 6."
+themes = [
+  "jour",
+  "nuit",
+]
+description = """
+Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. \
+Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. """
+salle = 1          # 1, 2, 3…
+
+[[oeuvres]]
+titre = "Lienzo n° 7"
+artiste = "Pintor 7"
+annee = "1907"
+image = "toile-7.jpg"
+technique = "Óleo sobre lienzo"
+collection = "Museo de prueba"
+note = "Lienzo 7."
+themes = [
+  "jour",
+  "nuit",
+]
+description = """
+Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. \
+Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. """
+salle = 1          # 1, 2, 3…
+
+[[oeuvres]]
+titre = "Lienzo n° 8"
+artiste = "Pintor 8"
+annee = "1908"
+image = "toile-8.jpg"
+technique = "Óleo sobre lienzo"
+collection = "Museo de prueba"
+note = "Lienzo 8."
+themes = [
+  "jour",
+  "nuit",
+]
+description = """
+Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. \
+Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. """
+salle = 1          # 1, 2, 3…
+
+[[oeuvres]]
+titre = "Lienzo n° 9"
+artiste = "Pintor 9"
+annee = "1909"
+image = "toile-9.jpg"
+technique = "Óleo sobre lienzo"
+collection = "Museo de prueba"
+note = "Lienzo 9."
+themes = [
+  "jour",
+  "nuit",
+]
+description = """
+Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. \
+Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. Una primera frase que describe el lienzo en detalle. """
+salle = 1          # 1, 2, 3…

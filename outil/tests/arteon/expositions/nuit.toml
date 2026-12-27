@@ -1,0 +1,78 @@
+# Une exposition d'essai.
+[exposition]
+titre = "Toiles"
+artiste = "Peintre zéro"
+mouvement = "Impressionnisme"
+couleur = "#2f7d6d"
+
+[[salles]]
+nom = "Salle"
+portes = ["sud", { mur = "est", position = -5 }]
+
+[[oeuvres]]
+titre = "Toile n° 6"
+artiste = "Peintre 6"
+annee = "1906"
+image = "toile-6.jpg"
+technique = "Huile sur toile"
+collection = "Musée d'essai"
+note = "Toile 6."
+themes = [
+  "jour",
+  "nuit",
+]
+description = """
+Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. \
+Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. """
+salle = 1          # 1, 2, 3…
+
+[[oeuvres]]
+titre = "Toile n° 7"
+artiste = "Peintre 7"
+annee = "1907"
+image = "toile-7.jpg"
+technique = "Huile sur toile"
+collection = "Musée d'essai"
+note = "Toile 7."
+themes = [
+  "jour",
+  "nuit",
+]
+description = """
+Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. \
+Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. """
+salle = 1          # 1, 2, 3…
+
+[[oeuvres]]
+titre = "Toile n° 8"
+artiste = "Peintre 8"
+annee = "1908"
+image = "toile-8.jpg"
+technique = "Huile sur toile"
+collection = "Musée d'essai"
+note = "Toile 8."
+themes = [
+  "jour",
+  "nuit",
+]
+description = """
+Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. \
+Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. """
+salle = 1          # 1, 2, 3…
+
+[[oeuvres]]
+titre = "Toile n° 9"
+artiste = "Peintre 9"
+annee = "1909"
+image = "toile-9.jpg"
+technique = "Huile sur toile"
+collection = "Musée d'essai"
+note = "Toile 9."
+themes = [
+  "jour",
+  "nuit",
+]
+description = """
+Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. \
+Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. Une première phrase qui décrit la toile en détail. """
+salle = 1          # 1, 2, 3…

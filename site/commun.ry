@@ -1,0 +1,29 @@
+# Ce que toutes les pages partagent : les langues, les liens, les œuvres montrées.
+
+langues = [["fr" "Français"] ["en" "English"] ["es" "Español"]]
+
+## L'adresse du site, pour les liens canoniques, le plan du site et les cartes de partage.
+site_url = unwrap_or(env("SITE_URL") "http://localhost:3000")
+
+depot = "https://github.com/maxlestage/ARTEON-Instagram-Tool"
+musee = "https://github.com/maxlestage/ARTEON"
+instagram = "https://www.instagram.com/arteon.virtuel/"
+
+## Un texte dans les trois langues, côte à côte : t = parle("en") ; t("Accueil" "Home" "Inicio").
+fn parle(lang) = match lang
+  "en" -> fn(_ en _) = en
+  "es" -> fn(_ _ es) = es
+  _ -> fn(fr _ _) = fr
+end
+
+## Une page dans une langue : le français est à la racine.
+fn lien(lang chemin) = if lang == "fr" then chemin else "/{lang}{chemin}"
+
+oeuvres = unwrap(and_then(read_file("donnees/oeuvres.json") parse_json))
+
+fn image(o) = "/static/oeuvres/{o.image}"
+
+## La photographie d'une œuvre, dans son cadre.
+fn cadre(o lang classe) = span({class: "cadre {classe}"} [
+  img({src: image(o) width: o.largeur height: o.hauteur alt: "{o[lang].titre}, {o[lang].artiste}" loading: "lazy" decoding: "async"})
+])

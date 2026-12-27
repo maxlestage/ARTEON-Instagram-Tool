@@ -1,0 +1,37 @@
+# L'image publiée : l'œuvre entière, dans un cadre, sur un fond tiré de ses couleurs, avec
+# son cartel. 1080 × 1350 pixels (4:5, le plus grand format vertical d'Instagram), en JPEG.
+# Dessinée par ImageMagick, dont la commande est `magick` (7) ou `convert` (6).
+
+fn _commande() = if is_ok(run(["magick" "-version"])) then "magick" else "convert"
+
+gras = "outil/polices/Inter-Bold.otf"
+normal = "outil/polices/Inter-Regular.otf"
+
+fn _texte(ancre police taille couleur largeur hauteur contenu) = [
+  "(" "-background" "none" "-fill" couleur "-font" police "-pointsize" text(taille)
+  "-size" "{largeur}x{hauteur}" "-gravity" ancre "caption:{replace(replace(contenu "\\" "") "%" "%%")}" ")"
+]
+
+fn dessiner(o source sortie)
+  # Un titre long s'écrit plus petit : il garde ses deux lignes.
+  taille = if len(o.fr.titre) > 70 then 32 else if len(o.fr.titre) > 38 then 40 else 50
+  details = [o.fr.artiste o.fr.annee] |> filter(fn(t) = t != "") |> join("  ·  ")
+  run([
+    _commande() source "-auto-orient" "-colorspace" "sRGB" "-strip"
+    # Le fond : l'œuvre elle-même, agrandie, floue et assombrie.
+    "(" "-clone" "0" "-resize" "270x338^" "-gravity" "center" "-extent" "270x338" "-blur" "0x14"
+    "-resize" "1080x1350!" "-fill" "#0f1a3a" "-colorize" "62" ")"
+    # L'œuvre entière, avec son passe-partout, son filet doré et son ombre.
+    "(" "-clone" "0" "-resize" "900x960" "-bordercolor" "#f4ecd8" "-border" "14" "-bordercolor" "#f2b705" "-border" "4" ")"
+    "(" "-clone" "2" "-background" "#000000" "-shadow" "70x22+0+16" ")"
+    "-delete" "0"
+    "(" "-clone" "0" "-clone" "2" "-gravity" "center" "-geometry" "+0-120" "-composite" "-clone" "1" "-geometry" "+0-130" "-composite" ")"
+    "-delete" "0-2"
+    # Le cartel.
+    "-gravity" "NorthWest"
+    .._texte("SouthWest" gras taille "#ffffff" 960 128 o.fr.titre) "-geometry" "+60+1106" "-composite"
+    .._texte("NorthWest" normal 32 "#f2b705" 960 44 details) "-geometry" "+60+1238" "-composite"
+    .._texte("NorthWest" gras 24 "#ffffffb0" 300 34 "A R T E O N") "-geometry" "+60+1292" "-composite"
+    "-quality" "92" "-sampling-factor" "4:2:0" "-interlace" "none" sortie
+  ] {seconds: 60})
+end

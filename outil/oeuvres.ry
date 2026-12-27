@@ -1,0 +1,91 @@
+# Les œuvres d'ARTEON, lues dans ses expositions, en français, en anglais et en espagnol.
+
+use toml
+
+langues = ["fr" "en" "es"]
+
+fn _dossier(langue) = if langue == "fr" then "expositions" else "expositions/traductions/{langue}"
+
+fn _champ(oeuvre nom) = unwrap_or(get(oeuvre nom) "")
+
+## Le nom d'une image sans son extension : "la-pie.jpg" donne "la-pie".
+fn _sans_extension(image) = replace_all(image "\\.[a-z]+$" "")
+
+## Une œuvre dans une langue, par son identifiant ("vermeer-rembrandt/la-laitiere").
+fn _lire(arteon exposition langue)
+  source = read_file("{arteon}/{_dossier(langue)}/{exposition}.toml")
+  match source
+    Err(_) -> {}
+    Ok(contenu) -> do
+      sections = toml.sections(contenu)
+      tete = toml.section(sections "exposition")
+      toml.liste(sections "oeuvres")
+        |> filter(fn(o) = _champ(o "image") != "")
+        |> map(fn(o) = ["{exposition}/{_sans_extension(o.image)}" {
+          titre: _champ(o "titre")
+          artiste: unwrap_or(get(o "artiste") _champ(tete "artiste"))
+          annee: _champ(o "annee")
+          description: trim(_champ(o "description"))
+          note: trim(_champ(o "note"))
+          technique: _champ(o "technique")
+          collection: _champ(o "collection")
+          mouvement: _champ(tete "mouvement")
+          image: "public/tableaux/{exposition}/{o.image}"
+          couleur: _champ(tete "couleur")
+          credit: _champ(o "credit")
+          licence: _champ(o "licence")
+          source: _champ(o "source")
+        }])
+        |> from_entries
+    end
+  end
+end
+
+fn _traduction(o) = select_keys(o ["titre" "artiste" "annee" "description" "note" "technique" "collection" "mouvement"])
+
+fn _exposition(arteon exposition)
+  francais = _lire(arteon exposition "fr")
+  autres = ["en" "es"] |> map(fn(l) = [l _lire(arteon exposition l)])
+  entries(francais) |> map(fn([id o]) = {
+    id: id
+    image: o.image
+    couleur: o.couleur
+    credit: o.credit
+    licence: o.licence
+    source: o.source
+    fr: _traduction(o)
+    en: _traduction(unwrap_or(get(autres[0][1] id) o))
+    es: _traduction(unwrap_or(get(autres[1][1] id) o))
+  })
+end
+
+## Toutes les œuvres qui ont une image, un artiste et une description.
+fn toutes(arteon) = match list_folder("{arteon}/expositions")
+  Err(e) -> Err("les expositions d'ARTEON sont introuvables dans « {arteon} » : {e}")
+  Ok(fichiers) -> Ok(fichiers
+    |> filter(fn(f) = ends_with(f ".toml") and not starts_with(f "ephemere-"))
+    |> flat_map(fn(f) = _exposition(arteon remove_suffix(f ".toml")))
+    |> filter(fn(o) = o.fr.description != "" and o.fr.artiste != "" and file_exists("{arteon}/{o.image}")))
+end
+
+## Tire `nombre` œuvres au sort, chacune d'un artiste différent, en laissant de côté
+## celles déjà publiées ; quand il n'en reste plus assez, toutes reviennent.
+fn tirer(oeuvres deja nombre)
+  neuves = oeuvres |> reject(fn(o) = contains(deja o.id))
+  choix = _varier(shuffle(neuves) nombre)
+  if len(choix) >= nombre then return choix
+  _varier(choix + (oeuvres |> reject(fn(o) = contains(choix |> map(fn(c) = c.id) o.id)) |> shuffle) nombre)
+end
+
+fn _varier(melangees nombre)
+  varies = melangees |> unique_by(fn(o) = o.fr.artiste) |> take(nombre)
+  if len(varies) == nombre then return varies
+  # Moins d'artistes que d'œuvres demandées : on complète avec les suivantes.
+  ids = set(varies |> map(fn(o) = o.id))
+  varies + (melangees |> reject(fn(o) = contains(ids o.id)) |> take(nombre - len(varies)))
+end
+
+## Les œuvres nommées, dans l'ordre demandé.
+fn choisir(oeuvres ids) = ids
+  |> map(fn(id) = ok_or(find(oeuvres fn(o) = o.id == id) "l'œuvre « {id} » n'est pas dans ARTEON"))
+  |> all_ok

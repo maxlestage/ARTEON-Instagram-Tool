@@ -1,0 +1,78 @@
+# Une exposition d'essai.
+[exposition]
+titre = "Canvass"
+artiste = "Painter zéro"
+mouvement = "Impressionnisme"
+couleur = "#2f7d6d"
+
+[[salles]]
+nom = "Salle"
+portes = ["sud", { mur = "est", position = -5 }]
+
+[[oeuvres]]
+titre = "Canvas n° 6"
+artiste = "Painter 6"
+annee = "1906"
+image = "toile-6.jpg"
+technique = "Oil on canvas"
+collection = "Test museum"
+note = "Canvas 6."
+themes = [
+  "jour",
+  "nuit",
+]
+description = """
+A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. \
+A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. """
+salle = 1          # 1, 2, 3…
+
+[[oeuvres]]
+titre = "Canvas n° 7"
+artiste = "Painter 7"
+annee = "1907"
+image = "toile-7.jpg"
+technique = "Oil on canvas"
+collection = "Test museum"
+note = "Canvas 7."
+themes = [
+  "jour",
+  "nuit",
+]
+description = """
+A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. \
+A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. """
+salle = 1          # 1, 2, 3…
+
+[[oeuvres]]
+titre = "Canvas n° 8"
+artiste = "Painter 8"
+annee = "1908"
+image = "toile-8.jpg"
+technique = "Oil on canvas"
+collection = "Test museum"
+note = "Canvas 8."
+themes = [
+  "jour",
+  "nuit",
+]
+description = """
+A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. \
+A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. """
+salle = 1          # 1, 2, 3…
+
+[[oeuvres]]
+titre = "Canvas n° 9"
+artiste = "Painter 9"
+annee = "1909"
+image = "toile-9.jpg"
+technique = "Oil on canvas"
+collection = "Test museum"
+note = "Canvas 9."
+themes = [
+  "jour",
+  "nuit",
+]
+description = """
+A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. \
+A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. A first sentence that describes the canvas in detail. """
+salle = 1          # 1, 2, 3…

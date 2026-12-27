@@ -1,0 +1,94 @@
+# Lit les fichiers d'expositions d'ARTEON : le sous-ensemble de TOML qu'ils emploient
+# (sections, listes de sections, textes sur une ou plusieurs lignes, listes de textes,
+# nombres). Ce qui n'est pas un texte ni une liste de textes reste tel qu'il est écrit.
+
+fn _echappements(t) = if not contains(t "\\") then t else t
+  |> replace("\\\\" "\u{1}")
+  |> replace("\\\"" "\"")
+  |> replace("\\n" "\n")
+  |> replace("\\t" "\t")
+  |> replace("\u{1}" "\\")
+
+## Un texte entre """ : une ligne finie par \ continue sur la suivante, sans son retrait.
+fn _bloc(lignes debut premiere)
+  morceaux = []
+  colle = false
+  i = debut
+  ligne = premiere
+  while true do
+    contenu = if colle then trim_start(ligne) else ligne
+    fini = contains(contenu "\"\"\"")
+    texte = if fini then unwrap(split_once(contenu "\"\"\""))[0] else contenu
+    colle = not fini and ends_with(trim_end(texte) "\\")
+    morceaux = push(morceaux if colle then remove_suffix(trim_end(texte) "\\") else if fini then texte else texte + "\n")
+    i += 1
+    if fini then break
+    if i >= len(lignes) then break
+    ligne = lignes[i]
+  end
+  [_echappements(join(morceaux "")) i]
+end
+
+fn _textes(source) = captures_all(source "\"((?:[^\"\\\\]|\\\\.)*)\"") |> map(fn(m) = _echappements(m[1]))
+
+## Une liste, sur une ou plusieurs lignes : rend ses textes.
+fn _liste(lignes debut premiere)
+  source = premiere
+  i = debut + 1
+  while i < len(lignes) and not ends_with(trim_end(source) "]") do
+    source = source + "\n" + trim(lignes[i])
+    i += 1
+  end
+  [_textes(source) i]
+end
+
+## La valeur qui commence à la ligne `i`, et la ligne qui la suit.
+fn _valeur(lignes i reste)
+  if starts_with(reste "\"\"\"") then
+    apres = remove_prefix(reste "\"\"\"")
+    # Le premier retour à la ligne, juste après """, ne compte pas.
+    return if apres == "" then _bloc(lignes i + 1 lignes[i + 1]) else _bloc(lignes i apres)
+  end
+  if starts_with(reste "\"") then return [unwrap_or(first(_textes(reste)) "") i + 1]
+  if starts_with(reste "[") then return _liste(lignes i reste)
+  [trim(split(reste "#")[0]) i + 1]
+end
+
+## Les sections d'un fichier, dans l'ordre : {nom champs}.
+fn sections(source)
+  lignes = lines(source)
+  toutes = []
+  nom = ""
+  champs = {}
+  i = 0
+  while i < len(lignes) do
+    ligne = trim(lignes[i])
+    if ligne == "" or starts_with(ligne "#") then
+      i += 1
+    else if starts_with(ligne "[") then
+      toutes = push(toutes {nom: nom champs: champs})
+      nom = unwrap_or(find_first(ligne "[\\w.-]+") "")
+      champs = {}
+      i += 1
+    else
+      match split_once(ligne "=")
+        Some(paire) -> do
+          [valeur suite] = _valeur(lignes i trim(paire[1]))
+          champs = put(champs trim(paire[0]) valeur)
+          i = suite
+        end
+        None -> i += 1
+      end
+    end
+  end
+  push(toutes {nom: nom champs: champs})
+end
+
+## La première section de ce nom, ou un enregistrement vide.
+fn section(toutes nom) = match find(toutes fn(s) = s.nom == nom)
+  Some(s) -> s.champs
+  None -> {}
+end
+
+## Toutes les sections de ce nom ([[oeuvres]]).
+fn liste(toutes nom) = toutes |> filter(fn(s) = s.nom == nom) |> map(fn(s) = s.champs)

@@ -1,0 +1,71 @@
+# Le tirage, dans le navigateur : sept œuvres au hasard sur le mur, et la publication de
+# celle qu'on touche. Rien n'est envoyé à Instagram : c'est un aperçu.
+
+type Message = Tirer | Melanger | Choisir(rang) | Aimer
+
+fn init(props) = {..props ordre: 0..6 choisie: 0 tour: 0 reste: 0 aime: false}
+
+fn _au_hasard(etat) = 0..(len(etat.oeuvres) - 1) |> shuffle |> take(7)
+
+fn update(etat message) = match message
+  Tirer -> if etat.reste > 0 then etat else with_effects({..etat reste: 8 aime: false} [after(60 Melanger)])
+  Melanger -> do
+    suite = {..etat ordre: _au_hasard(etat) reste: etat.reste - 1}
+    if suite.reste > 0
+      then with_effects(suite [after(60 + 22 * (8 - suite.reste) Melanger)])
+      else {..suite choisie: 0 tour: etat.tour + 1}
+  end
+  Choisir(rang) -> if etat.reste > 0 then etat else {..etat choisie: rang aime: false tour: etat.tour + 1}
+  Aimer -> {..etat aime: not etat.aime}
+end
+
+## Deux noms pour la même animation : en changer la fait repartir.
+fn _tour(etat) = if is_even(etat.tour) then "pair" else "impair"
+
+fn _tuile(etat rang) = do
+  o = etat.oeuvres[etat.ordre[rang]]
+  button({
+    type: "button"
+    class: ["tuile" "tuile-{rang}" if etat.reste > 0 then "melange" else "posee" if etat.choisie == rang and etat.reste == 0 then "choisie" else ""]
+    style: {"--i": rang}
+    "aria-pressed": if etat.choisie == rang then "true" else "false"
+    "aria-label": "{rang + 1}. {o.titre}, {o.artiste}"
+    on_click: Choisir(rang)
+  } [img({src: o.image alt: "" width: o.largeur height: o.hauteur}) span({class: "numero"} "{rang + 1}")])
+end
+
+fn _publication(etat) = do
+  o = etat.oeuvres[etat.ordre[etat.choisie]]
+  article({class: "publication {_tour(etat)}" "aria-live": "polite"} [
+    div({class: "publication-tete"} [
+      span({class: "pastille" "aria-hidden": "true"} [span()])
+      div([strong("arteon.virtuel") small(o.musee)])
+      span({class: "publication-rang"} "{etat.choisie + 1}/7")
+    ])
+    div({class: "publication-image"} [
+      img({class: "publication-fond" src: o.image alt: "" width: o.largeur height: o.hauteur})
+      span({class: "cadre"} [img({src: o.image alt: "{o.titre}, {o.artiste}" width: o.largeur height: o.hauteur})])
+      div({class: "cartel"} [strong([o.titre]) span([if o.annee == "" then o.artiste else "{o.artiste} · {o.annee}"])])
+    ])
+    div({class: "publication-actions"} [
+      button({type: "button" class: if etat.aime then "coeur aime" else "coeur" "aria-pressed": if etat.aime then "true" else "false" "aria-label": etat.textes.aimer on_click: Aimer} [span({"aria-hidden": "true"} "♥")])
+      span({class: "points" "aria-hidden": "true"} (0..6 |> map(fn(i) = span({class: if i == etat.choisie then "point actif" else "point"}))))
+    ])
+    p([strong([o.artiste]) " " o.description])
+    if o.credit == "" then () else p({class: "credit"} [o.credit])
+  ])
+end
+
+fn view(etat) = div({class: "tirage"} [
+  div({class: "tirage-mur"} [
+    div({class: "mur"} (0..6 |> map(fn(rang) = _tuile(etat rang))))
+    button({type: "button" class: "bouton plein tirer" "aria-busy": if etat.reste > 0 then "true" else "false" on_click: Tirer} [
+      span({class: if etat.reste > 0 then "de roule" else "de" "aria-hidden": "true"} "⚄")
+      if etat.reste > 0 then etat.textes.melange else etat.textes.tirer
+    ])
+    p({class: "aide"} etat.textes.aide)
+  ])
+  _publication(etat)
+])
+
+component = {name: "tirage" init update view}

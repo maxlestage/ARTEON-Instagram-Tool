@@ -1,0 +1,68 @@
+# Un manège de sept tableaux, en 3D : la scène est une donnée, le navigateur la dessine
+# avec WebGL 2. Il tourne tout seul, s'arrête, et avance d'une œuvre à la fois.
+
+type Message = Image(infos) | Avancer(pas) | Pause | Toucher(evenement)
+
+pas_angle = 2 * pi / 7
+rayon = 2.35
+
+fn init(props) = {..props angle: 0.0 cible: 0 attente: 0.0 pause: false}
+
+fn _avancer(etat pas) = {..etat cible: etat.cible + pas attente: 0.0}
+
+fn _image(etat dt) = do
+  # Une œuvre toutes les quatre secondes ; l'angle rejoint sa cible en douceur.
+  attente = if etat.pause then 0.0 else etat.attente + dt
+  suite = if attente > 4 then {..etat cible: etat.cible + 1 attente: 0.0} else {..etat attente: attente}
+  {..suite angle: suite.angle + (suite.cible * pas_angle - suite.angle) * min(1 dt * 3.2)}
+end
+
+fn update(etat message) = match message
+  Image(infos) -> _image(etat min(infos.dt 0.1))
+  Avancer(pas) -> _avancer(etat pas)
+  Pause -> {..etat pause: not etat.pause}
+  Toucher(evenement) -> if evenement.type == :down then _avancer(etat if evenement.x < 0 then -1 else 1) else etat
+end
+
+fn _devant(etat) = etat.oeuvres[etat.cible % 7]
+
+fn _tableau(etat i o) = do
+  a = i * pas_angle - etat.angle
+  echelle = 1.75 / max(o.largeur o.hauteur)
+  [l h] = [o.largeur * echelle o.hauteur * echelle]
+  place = fn(r) = [r * sin(a) 0.1 r * cos(a)]
+  [
+    {id: "bois{i}" geometry: {type: :box size: [l + 0.16 h + 0.16 0.07]} position: place(rayon) rotation: [0 a 0] material: {color: "#c9930a" roughness: 0.35 metalness: 0.55}}
+    {id: "toile{i}" geometry: {type: :plane size: [l h]} position: place(rayon + 0.04) rotation: [0 a 0] material: {map: o.image roughness: 0.85}}
+    {id: "dos{i}" geometry: {type: :plane size: [l h]} position: place(rayon - 0.04) rotation: [0 a + pi 0] material: {color: "#5a4630" roughness: 0.95}}
+  ]
+end
+
+fn view(etat) = div({class: "manege"} [
+  scene3d({
+    class: "manege-scene"
+    label: etat.textes.scene
+    camera: {position: [0 0.75 7.1] look_at: [0 0 0] fov: 40}
+    lights: [
+      {type: :hemisphere sky: "#dfe6ff" ground: "#1d3f8f" intensity: 1.5}
+      {type: :spot position: [0 5 7] target: [0 0 2] intensity: 160 angle: 0.5 penumbra: 0.7 color: "#fff3d0"}
+    ]
+    meshes: [
+      {id: "socle" geometry: {type: :cylinder radius: 3.1 height: 0.12} position: [0 -1.2 0] material: {color: "#16244f" roughness: 0.35 metalness: 0.2}}
+      {id: "anneau" geometry: {type: :torus radius: 3.1 tube: 0.035} position: [0 -1.14 0] rotation: [pi / 2 0 0] material: {color: "#f2b705" emissive: "#6b5000" roughness: 0.4}}
+      {id: "soleil" geometry: {type: :sphere radius: 0.42} position: [0 0.1 0] material: {color: "#f2b705" emissive: "#b88700" roughness: 0.6}}
+      ..(enumerate(etat.oeuvres) |> flat_map(fn([i o]) = _tableau(etat i o)))
+    ]
+    every: 33
+    on_frame: Image
+    on_pointer: Toucher
+  })
+  div({class: "manege-cartel" "aria-live": "off"} [
+    button({type: "button" class: "rond" "aria-label": etat.textes.precedente on_click: Avancer(-1)} "‹")
+    p([strong([_devant(etat).titre]) span([_devant(etat).artiste])])
+    button({type: "button" class: "rond" "aria-label": etat.textes.suivante on_click: Avancer(1)} "›")
+  ])
+  button({type: "button" class: "bouton leger" on_click: Pause} [if etat.pause then "▶ {etat.textes.reprendre}" else "❚❚ {etat.textes.pause}"])
+])
+
+component = {name: "manege" init update view}

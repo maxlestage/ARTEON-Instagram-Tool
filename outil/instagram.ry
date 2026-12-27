@@ -1,0 +1,76 @@
+# L'API officielle d'Instagram (Instagram API with Instagram Login), pour un compte
+# professionnel : https://developers.facebook.com/documentation/instagram-platform/content-publishing
+# Le jeton vient de INSTAGRAM_TOKEN et n'est jamais affiché.
+
+api = unwrap_or(env("INSTAGRAM_API") "https://graph.instagram.com")
+version = "v27.0"
+# Les secondes entre deux questions sur la préparation d'une image.
+attente = unwrap_or(parse_float(unwrap_or(env("INSTAGRAM_ATTENTE") "5")) 5.0)
+
+fn _entetes(jeton) = {authorization: "Bearer {jeton}" "content-type": "application/json"}
+
+## Un message d'erreur sans le jeton, même si le serveur le répète.
+fn _taire(jeton message) = if jeton == "" then message else replace(message jeton "•••")
+
+fn _lire(jeton chemin) = http_get("{api}/{version}/{chemin}" _entetes(jeton))
+  |> map_err(fn(e) = _taire(jeton e))
+  |> and_then(parse_json)
+
+fn _envoyer(jeton chemin corps) = http_post("{api}/{version}/{chemin}" to_json(corps) _entetes(jeton))
+  |> map_err(fn(e) = _taire(jeton e))
+  |> and_then(parse_json)
+
+fn _id(reponse) = ok_or(get(reponse "id") "Instagram n'a pas donné d'identifiant")
+
+## Le compte du jeton : {user_id username}.
+fn compte(jeton) = _lire(jeton "me?fields=user_id,username")
+
+## Attend qu'une image soit prête : cinq minutes au plus, comme le demande Instagram.
+fn _attendre(jeton conteneur)
+  debut = time()
+  while time() - debut < 300 do
+    etat = _lire(jeton "{conteneur}?fields=status_code,status")?
+    match unwrap_or(get(etat "status_code") "")
+      "FINISHED" -> return Ok(conteneur)
+      "ERROR" | "EXPIRED" -> return Err("Instagram a refusé l'image : {unwrap_or(get(etat "status") "sans explication")}")
+      _ -> sleep(attente)
+    end
+  end
+  Err("l'image n'était pas prête après cinq minutes")
+end
+
+fn _conteneur(jeton compte_id champs)
+  cree = _envoyer(jeton "{compte_id}/media" champs)?
+  _attendre(jeton _id(cree)?)
+end
+
+## Une seule demande, jamais répétée : une réponse perdue ne doit pas publier deux fois.
+fn _publier(jeton compte_id conteneur)
+  publie = _envoyer(jeton "{compte_id}/media_publish" {creation_id: conteneur})?
+  media = _id(publie)?
+  lien = match _lire(jeton "{media}?fields=permalink")
+    Ok(m) -> unwrap_or(get(m "permalink") "")
+    Err(_) -> ""
+  end
+  Ok({media: media lien: lien})
+end
+
+## Publie une image et sa légende.
+fn publier_image(jeton compte_id url legende alternatif)
+  conteneur = _conteneur(jeton compte_id {image_url: url caption: legende alt_text: alternatif})?
+  _publier(jeton compte_id conteneur)
+end
+
+## Publie un carrousel ; `images` : [{url alternatif}].
+fn publier_carrousel(jeton compte_id images legende)
+  enfants = images
+    |> map(fn(i) = _conteneur(jeton compte_id {image_url: i.url is_carousel_item: true alt_text: i.alternatif}))
+    |> all_ok
+  conteneur = _conteneur(jeton compte_id {media_type: "CAROUSEL" children: join(enfants? ",") caption: legende})?
+  _publier(jeton compte_id conteneur)
+end
+
+## Prolonge le jeton de 60 jours : {access_token expires_in}.
+fn prolonger(jeton) = http_get("{api}/refresh_access_token?grant_type=ig_refresh_token&access_token={url_encode(jeton)}")
+  |> map_err(fn(e) = _taire(jeton e))
+  |> and_then(parse_json)
