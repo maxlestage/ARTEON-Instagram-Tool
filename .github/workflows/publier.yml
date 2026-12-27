@@ -2,8 +2,9 @@
 # leur artiste, puis la story du jour.
 #
 # Depuis un téléphone : Actions, « Publier sur Instagram », « Run workflow ».
-#   essai   : dessine les images et montre tout dans le résumé, sans rien publier ;
-#   publier : publie sur le compte relié au secret INSTAGRAM_TOKEN.
+#   verifier : essaie le jeton d'Instagram, sans rien publier ;
+#   essai    : dessine les images et montre tout dans le résumé, sans rien publier ;
+#   publier  : publie sur le compte relié au secret INSTAGRAM_TOKEN.
 # La publication du jour part toute seule dès que ce secret existe.
 
 name: Publier sur Instagram
@@ -12,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "essai : voir sans publier. publier : envoyer sur Instagram."
+        description: "essai : voir sans publier. verifier : tester le jeton. publier : envoyer sur Instagram."
         type: choice
-        options: [essai, publier]
+        options: [essai, verifier, publier]
         default: essai
       oeuvres:
         description: "Œuvres choisies (vide : au hasard). Exemple : van-gogh/nuit-etoilee, klimt/baiser"
@@ -40,8 +41,28 @@ env:
   RYTHME_LANG: fr
 
 jobs:
+  verifier:
+    name: Essayer le jeton
+    if: inputs.mode == 'verifier'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/rythme
+      - env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+        run: |
+          if dit=$(rythme outil/arteon.ry verifier 2>&1); then
+            printf '### Instagram est relié\n\n%s\n' "$dit" | sed 's/$/  /' >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '### ⚠️ Instagram n’est pas relié\n\n%s\n\n[Mode d’emploi](%s)\n' "$dit" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY#relier-instagram" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::$(echo "$dit" | tail -n 1)"
+            exit 1
+          fi
+
   publier:
     name: Tirer, dessiner, publier
+    if: inputs.mode != 'verifier'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -58,6 +79,7 @@ jobs:
             exit 0
           fi
           echo "### ⚠️ Instagram n'est pas relié : le secret INSTAGRAM_TOKEN manque ([mode d'emploi]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY#relier-instagram))." >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::Le secret INSTAGRAM_TOKEN manque : Settings, Secrets and variables, Actions, New repository secret."
           # Chaque jour, rien à signaler tant que le compte n'est pas relié.
           [ "$GITHUB_EVENT_NAME" = schedule ]
 

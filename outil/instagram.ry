@@ -22,8 +22,13 @@ fn _envoyer(jeton chemin corps) = http_post("{api}/{version}/{chemin}" to_json(c
 
 fn _id(reponse) = ok_or(get(reponse "id") "Instagram n'a pas donné d'identifiant")
 
-## Le compte du jeton : {user_id username}.
-fn compte(jeton) = _lire(jeton "me?fields=user_id,username")
+## Le compte du jeton : {user_id username account_type}.
+fn compte(jeton) = _lire(jeton "me?fields=user_id,username,account_type")
+
+## Ce que le compte a publié avec l'API depuis vingt-quatre heures. Instagram ne répond que si
+## le jeton a l'autorisation de publier.
+fn publications_du_jour(jeton compte_id) = _lire(jeton "{compte_id}/content_publishing_limit?fields=quota_usage")
+  |> map(fn(reponse) = reponse.data[0].quota_usage)
 
 ## Attend qu'une image soit prête : cinq minutes au plus, comme le demande Instagram.
 fn _attendre(jeton conteneur)

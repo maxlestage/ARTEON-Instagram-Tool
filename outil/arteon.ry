@@ -1,5 +1,6 @@
 # L'outil Instagram d'ARTEON : 7 œuvres au hasard, avec leur description et leur artiste.
 #
+#   rythme outil/arteon.ry verifier
 #   rythme outil/arteon.ry tirer     --arteon=../ARTEON --publications=publications
 #   rythme outil/arteon.ry reprendre --publications=publications --adresse=https://...
 #   rythme outil/arteon.ry publier   --publications=publications --adresse=https://...
@@ -138,6 +139,22 @@ fn publier(o)
   end
 end
 
+## Essaie le jeton sans rien publier : le compte, puis l'autorisation de publier.
+fn verifier(_)
+  jeton = _jeton()?
+  compte = instagram.compte(jeton) |> map_err(fn(e) = "Instagram refuse le jeton : créez-en un nouveau (README.md, « Relier Instagram »). {e}")
+  compte = compte?
+  publies = instagram.publications_du_jour(jeton compte.user_id)
+    |> map_err(fn(e) = "@{compte.username} est relié, mais le jeton ne permet pas de publier : il lui faut instagram_business_content_publish. {e}")
+  publies = publies?
+  genre = match lower(text(unwrap_or(get(compte "account_type") "")))
+    "business" -> "entreprise"
+    "media_creator" -> "créateur (la story peut être refusée : préférez « entreprise »)"
+    autre -> autre
+  end
+  Ok("✅ Le jeton fonctionne et peut publier\n✅ Compte : @{compte.username}, {genre}\n✅ Publications des dernières vingt-quatre heures par l'outil : {publies}")
+end
+
 ## Prolonge le jeton de 60 jours et l'écrit dans un fichier, jamais à l'écran.
 fn jeton(o)
   sortie = _option(o "sortie" "")
@@ -147,10 +164,11 @@ fn jeton(o)
   Ok("🔑 Jeton prolongé de {neuf.expires_in // 86400} jours")
 end
 
-aide = "Commandes : tirer, reprendre, publier, jeton (voir l'en-tête de outil/arteon.ry)"
+aide = "Commandes : verifier, tirer, reprendre, publier, jeton (voir l'en-tête de outil/arteon.ry)"
 
 fn _lancer(o) = match o.args
   ["tirer"] -> tirer(o)
+  ["verifier"] -> verifier(o)
   ["reprendre"] -> reprendre(o)
   ["publier"] -> publier(o)
   ["jeton"] -> jeton(o)

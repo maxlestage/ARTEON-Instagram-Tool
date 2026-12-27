@@ -14,7 +14,7 @@ L'outil et le site sont écrits en [Rythme](https://github.com/maxlestage/Rythme
 
 1. Ouvrir [Publier sur Instagram](https://github.com/maxlestage/ARTEON-Instagram-Tool/actions/workflows/publier.yml), connecté à GitHub.
 2. Toucher **Run workflow**.
-3. Choisir le mode : **essai** montre les images, la story et la légende sans rien envoyer ; **publier** les envoie sur Instagram.
+3. Choisir le mode : **essai** montre les images, la story et la légende sans rien envoyer ; **verifier** teste le jeton d'Instagram ; **publier** publie le carrousel et sa story.
 4. Toucher le bouton vert. Le résumé de l'exécution montre tout.
 
 Pour choisir les œuvres, écrire leurs identifiants dans le champ prévu : le nom du fichier de l'exposition, puis celui de l'œuvre, par exemple `van-gogh/nuit-etoilee, klimt/baiser`.
@@ -23,14 +23,35 @@ Chaque jour à 18 h 17 à Paris (19 h 17 en été), le carrousel et sa story par
 
 ## Relier Instagram
 
-À faire une fois. Tout se fait dans le navigateur du téléphone (demander la « version pour ordinateur » si une page de Meta s'affiche mal).
+À faire une fois, dans Safari ou Chrome sur le téléphone. Si une page de Meta s'affiche mal, demander la « version pour ordinateur ». Aucune page Facebook n'est nécessaire.
 
-1. **Un compte professionnel.** Dans Instagram : Réglages, Type de compte et outils, Passer à un compte professionnel. C'est gratuit. Choisir « entreprise » plutôt que « créateur » : la documentation de Meta ne garantit pas les stories pour les créateurs.
-2. **Une application Meta.** Sur [developers.facebook.com/apps](https://developers.facebook.com/apps/), créer une application de type Business et lui ajouter le produit **Instagram**.
-3. **Le jeton.** Dans Instagram, « API setup with Instagram business login », ajouter le compte arteon.virtuel, puis toucher **Generate token**. Autoriser `instagram_business_basic` et `instagram_business_content_publish`, et copier le jeton. Pour publier sur son propre compte, aucune validation par Meta n'est nécessaire.
-4. **Le secret.** Ici : [Settings, Secrets and variables, Actions](https://github.com/maxlestage/ARTEON-Instagram-Tool/settings/secrets/actions), **New repository secret**, nom `INSTAGRAM_TOKEN`, coller le jeton.
+**1. Le compte Instagram.** Il doit être **public** et **professionnel** : Réglages, Type de compte et outils, Passer à un compte professionnel. Choisir « entreprise » plutôt que « créateur » : la documentation de Meta ne garantit pas les stories pour les créateurs.
 
-Le jeton est chiffré par GitHub et n'est jamais affiché.
+**2. L'application Meta.**
+
+1. Ouvrir [developers.facebook.com/apps](https://developers.facebook.com/apps/) et se connecter avec un compte Facebook. La première fois, Meta demande de s'inscrire comme développeur.
+2. **Create App** (Créer une application).
+3. Cas d'utilisation : **Other** (Autre), puis **Next**.
+4. Type : **Business** (Entreprise), puis **Next**.
+5. Un nom, par exemple « ARTEON 7 », une adresse e-mail, puis **Create app**.
+6. Dans la liste des produits, à **Instagram**, toucher **Set up** (Configurer).
+
+**3. Le jeton.**
+
+1. Menu de gauche : **Instagram**, puis **API setup with Instagram business login**.
+2. Ajouter le compte arteon.virtuel et se connecter à Instagram.
+3. À côté du compte, toucher **Generate token** et accepter. Les autorisations nécessaires sont `instagram_business_basic` et `instagram_business_content_publish`.
+4. Copier le jeton : Meta ne l'affiche qu'une fois.
+
+Si Meta refuse le compte (« Insufficient developer role »), l'ajouter dans **App roles**, **Roles**, comme testeur Instagram, puis accepter l'invitation sur instagram.com : Réglages, Applications et sites web, Invitations de testeur.
+
+Pour publier sur son propre compte, l'accès standard suffit : la validation de l'application par Meta n'est pas demandée.
+
+**4. Le secret.** Ouvrir [New secret](https://github.com/maxlestage/ARTEON-Instagram-Tool/settings/secrets/actions/new), écrire `INSTAGRAM_TOKEN` dans **Name**, coller le jeton dans **Secret**, puis **Add secret**. Ne jamais mettre le jeton ailleurs : ce dépôt est public.
+
+**5. La vérification.** Lancer [Publier sur Instagram](https://github.com/maxlestage/ARTEON-Instagram-Tool/actions/workflows/publier.yml) en mode **verifier** : le résumé dit si le jeton fonctionne, sans rien publier. Ensuite, le mode **publier** envoie le premier carrousel.
+
+Le secret est chiffré par GitHub et n'est jamais affiché.
 
 ### Prolonger le jeton
 

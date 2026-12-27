@@ -150,6 +150,18 @@ test "une story manquée est reprise le jour même, et pas le lendemain"
   assert(_json("{dossier}/historique.json")[0].story != "" "la story est notée")
 end
 
+test "vérifie le jeton sans rien publier"
+  dossier = unwrap(temp_folder())
+  [tache reglages] = _instagram(dossier)
+  bon = _outil(["verifier"] reglages)
+  faux = _outil(["verifier"] {..reglages INSTAGRAM_TOKEN: "jeton-faux"})
+  cancel(tache)
+  assert(is_ok(bon) and contains(text(bon) "@arteon.virtuel, entreprise") text(bon))
+  assert(is_err(faux) and contains(text(faux) "refuse le jeton") and not contains(text(faux) "jeton-faux") text(faux))
+  assert(is_err(_outil(["verifier"] {})) "sans jeton")
+  assert(not file_exists("{dossier}/journal") "rien n'est demandé à Instagram")
+end
+
 test "dit ce qui manque"
   assert(contains(text(_outil(["publier" "--adresse=x" "--publications={unwrap(temp_folder())}"] {})) "tirage.json") "sans tirage")
   assert(contains(text(_outil(["tirer" "--arteon={essai}" "--oeuvres=rien/du-tout" "--publications={unwrap(temp_folder())}"] {})) "rien/du-tout") "œuvre inconnue")
