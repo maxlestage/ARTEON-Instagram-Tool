@@ -1,0 +1,92 @@
+# Chaque matin : sept œuvres au hasard, leurs images, la légende et la story, prêtes à être
+# publiées à la main. Tout est montré sur la page « Du jour » du site.
+#
+# Depuis un téléphone, pour une autre série : Actions, « Préparer la publication », « Run workflow ».
+
+name: Préparer la publication
+
+on:
+  workflow_dispatch:
+    inputs:
+      oeuvres:
+        description: "Œuvres choisies (vide : au hasard). Exemple : van-gogh/nuit-etoilee, klimt/baiser"
+        type: string
+        default: ""
+  schedule:
+    # 8 h 17 à Paris en hiver, 9 h 17 en été.
+    - cron: "17 7 * * *"
+
+concurrency:
+  group: preparer
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  RYTHME_LANG: fr
+
+jobs:
+  preparer:
+    name: Tirer et dessiner
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # La branche « publications » garde l'historique et la dernière série, en un seul
+      # commit : elle ne grossit pas avec les jours.
+      - name: Ouvrir l'historique
+        id: historique
+        run: |
+          set -euo pipefail
+          mkdir publications
+          if [ -n "$(git ls-remote --heads origin publications)" ]; then
+            git fetch -q --depth 1 origin publications
+            git archive FETCH_HEAD | tar -x -C publications
+          fi
+          # Le matin, une série déjà préparée à la main ce jour-là est gardée.
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && grep -q "\"date\": \"$(date -u +%F)" publications/tirage.json 2> /dev/null; then
+            echo "### ✅ La série du jour est déjà prête" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "tirer=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.historique.outputs.tirer
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/ARTEON
+          path: ARTEON
+          persist-credentials: false
+          sparse-checkout: |
+            expositions
+            public/tableaux
+      - if: steps.historique.outputs.tirer
+        uses: ./.github/actions/rythme
+        with:
+          images: true
+
+      - name: Tirer les œuvres et dessiner les images
+        if: steps.historique.outputs.tirer
+        env:
+          OEUVRES: ${{ inputs.oeuvres }}
+        run: |
+          set -euo pipefail
+          rm -rf publications/20*
+          rythme outil/arteon.ry tirer --arteon=ARTEON --publications=publications --oeuvres="$OEUVRES" > "$RUNNER_TEMP/resume.md"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/index"
+          git -C publications --git-dir="$GITHUB_WORKSPACE/.git" --work-tree=. add -A --force .
+          commit=$(git commit-tree "$(git write-tree)" -m "Série du $(date -u +%F)")
+          git push -q --force origin "$commit:refs/heads/publications"
+
+          {
+            echo "### [Ouvrir la page « Du jour »](https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/today)"
+            echo
+            cat "$RUNNER_TEMP/resume.md"
+            for image in $(cd publications && ls 20*/*.jpg); do
+              echo "<img src=\"https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$commit/$image\" width=\"340\" alt=\"\">"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,14 +1,49 @@
 # Les pages de texte : mentions légales, confidentialité, crédits, page absente, hors ligne.
 
 use commun
+use icones
 use mise_en_page
 use client/tirage
+use client/jour
 
 fn _texte(lang chemin titre description blocs) = mise_en_page.document(lang chemin {titre: "{titre} · ARTEON 7" description: description statut: 200 json_ld: ()} [
   section([article({class: "texte"} [h1([titre]) ..blocs])])
 ])
 
 fn _bloc(titre texte) = div([h2([titre]) p([texte])])
+
+## La série du jour : ce qu'il faut enregistrer et copier pour publier à la main.
+fn du_jour(lang) = do
+  t = commun.parle(lang)
+  titre = t("La publication du jour" "Today's post" "La publicación del día")
+  description = t("Sept images, une légende et une story, prêtes chaque matin." "Seven images, a caption and a story, ready every morning." "Siete imágenes, una leyenda y una historia, listas cada mañana.")
+  mise_en_page.document(lang "/today" {titre: "{titre} · ARTEON 7" description: description statut: 200 json_ld: ()} [
+    section([div({class: "large"} [
+      div({class: "intro"} [h1([titre]) p([description])])
+      island(jour.component {
+        adresse: commun.serie
+        langue: lang
+        textes: {
+          prete: t("Préparée le" "Prepared on" "Preparada el")
+          attente: t("La série arrive…" "The series is on its way…" "La serie está llegando…")
+          absente: t("La série n'est pas accessible. Vérifiez le réseau, puis réessayez." "The series cannot be reached. Check your network, then try again." "No se puede acceder a la serie. Compruebe la red y vuelva a intentarlo.")
+          relire: t("Réessayer" "Try again" "Reintentar")
+          images: t("Enregistrez les sept images" "Save the seven images" "Guarde las siete imágenes")
+          images_aide: t("Dans l'ordre, appuyez longuement sur chacune, puis « Enregistrer dans Photos ». Dans Instagram, choisissez-les ensemble pour en faire un carrousel." "In order, press and hold each one, then “Save to Photos”. In Instagram, select them together to make a carousel." "En orden, mantenga pulsada cada una y toque «Guardar en Fotos». En Instagram, selecciónelas juntas para hacer un carrusel.")
+          legende: t("Copiez la légende" "Copy the caption" "Copie la leyenda")
+          legende_aide: t("Appuyez longuement sur le texte : il se sélectionne en entier. Touchez « Copier »." "Press and hold the text: it is selected as a whole. Tap “Copy”." "Mantenga pulsado el texto: se selecciona entero. Toque «Copiar».")
+          story: t("Ajoutez la story" "Add the story" "Añada la historia")
+          story_aide: t("Enregistrez cette image de la même façon, puis publiez-la en story." "Save this image the same way, then post it as a story." "Guarde esta imagen del mismo modo y publíquela como historia.")
+          story_alt: t("La story du jour, avec les sept œuvres" "The story of the day, with the seven works" "La historia del día, con las siete obras")
+        }
+      })
+      div({class: "boutons"} [
+        a({class: "bouton plein" href: commun.instagram rel: "noopener"} [t("Ouvrir Instagram" "Open Instagram" "Abrir Instagram") icones.fleche])
+        a({class: "bouton leger" href: commun.preparer rel: "noopener"} [t("Préparer une autre série" "Prepare another series" "Preparar otra serie")])
+      ])
+    ])])
+  ])
+end
 
 fn mentions(lang) = do
   t = commun.parle(lang)
@@ -24,10 +59,10 @@ end
 fn vie_privee(lang) = do
   t = commun.parle(lang)
   _texte(lang "/privacy" t("Confidentialité" "Privacy" "Privacidad") t("Ce site ne mesure rien et ne garde rien sur vous." "This site measures nothing and keeps nothing about you." "Este sitio no mide nada ni guarda nada sobre usted.") [
-    _bloc(t("Aucune mesure" "No tracking" "Ningún seguimiento") t("Ni cookie, ni statistiques, ni publicité, ni police ou script venus d'un autre site." "No cookies, no analytics, no advertising, no font or script from another site." "Sin cookies, sin estadísticas, sin publicidad, sin fuentes ni scripts de otros sitios."))
+    _bloc(t("Aucune mesure" "No tracking" "Ningún seguimiento") t("Ni cookie, ni statistiques, ni publicité, ni police ou script venus d'un autre site. La page « Du jour » charge ses images depuis GitHub, qui héberge aussi ce site." "No cookies, no analytics, no advertising, no font or script from another site. The “Today” page loads its images from GitHub, which also hosts this site." "Sin cookies, sin estadísticas, sin publicidad, sin fuentes ni scripts de otros sitios. La página «Hoy» carga sus imágenes desde GitHub, que también aloja este sitio."))
     _bloc(t("Le mode hors ligne" "Offline mode" "El modo sin conexión") t("Votre navigateur garde une copie des pages pour les ouvrir sans réseau. Elle reste sur votre appareil et s'efface avec les données du site." "Your browser keeps a copy of the pages to open them without a network. It stays on your device and is erased with the site's data." "Su navegador guarda una copia de las páginas para abrirlas sin red. Permanece en su dispositivo y se borra con los datos del sitio."))
     _bloc(t("L'hébergeur" "The host" "El alojamiento") t("GitHub peut enregistrer l'adresse IP des visiteurs, pour la sécurité de son service." "GitHub may record visitors' IP addresses, for the security of its service." "GitHub puede registrar la dirección IP de los visitantes, por la seguridad de su servicio."))
-    _bloc(t("L'outil" "The tool" "La herramienta") t("Le jeton d'Instagram est rangé dans les secrets chiffrés du dépôt GitHub. Ce site n'y a pas accès." "The Instagram token is kept in the GitHub repository's encrypted secrets. This site has no access to it." "El token de Instagram se guarda en los secretos cifrados del repositorio de GitHub. Este sitio no tiene acceso a él."))
+    _bloc(t("L'outil" "The tool" "La herramienta") t("L'outil n'a aucun accès à Instagram : il prépare des images et un texte, et la publication se fait à la main." "The tool has no access to Instagram: it prepares images and a text, and posting is done by hand." "La herramienta no tiene acceso a Instagram: prepara imágenes y un texto, y la publicación se hace a mano."))
   ])
 end
 

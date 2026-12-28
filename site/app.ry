@@ -7,7 +7,7 @@ use style
 use accueil
 use pages
 
-chemins = [["/" accueil.page_accueil] ["/legal" pages.mentions] ["/privacy" pages.vie_privee] ["/credits" pages.credits]]
+chemins = [["/" accueil.page_accueil] ["/today" pages.du_jour] ["/legal" pages.mentions] ["/privacy" pages.vie_privee] ["/credits" pages.credits]]
 
 fn _code(chemin) = if starts_with(chemin "/en") then "en" else if starts_with(chemin "/es") then "es" else "fr"
 
@@ -20,7 +20,7 @@ fn _application(lang) = do
     id: "/"
     name: "ARTEON 7"
     short_name: "ARTEON 7"
-    description: t("Sept œuvres au hasard, publiées sur Instagram." "Seven random artworks, posted on Instagram." "Siete obras al azar, publicadas en Instagram.")
+    description: t("Sept œuvres au hasard, prêtes à publier sur Instagram." "Seven random artworks, ready to post on Instagram." "Siete obras al azar, listas para publicar en Instagram.")
     lang: lang
     dir: "ltr"
     start_url: l("/")
@@ -32,6 +32,7 @@ fn _application(lang) = do
     categories: ["photo" "social" "education"]
     icons: [icone("icone-192" 192 "any") icone("icone-512" 512 "any") icone("icone-maskable-512" 512 "maskable") icone("apple-touch-icon" 180 "any")]
     shortcuts: [
+      {name: t("Du jour" "Today" "Hoy") url: l("/today") icons: [icone("icone-192" 192 "any")]}
       {name: t("Le tirage" "The draw" "El sorteo") url: l("/") + "#tirage" icons: [icone("icone-192" 192 "any")]}
       {name: t("Au téléphone" "On your phone" "En el móvil") url: l("/") + "#telephone" icons: [icone("icone-192" 192 "any")]}
       {name: t("Crédits des œuvres" "Artwork credits" "Créditos de las obras") url: l("/credits") icons: [icone("icone-192" 192 "any")]}

@@ -10,7 +10,7 @@ test "toutes les pages existent dans les trois langues, avec un pied de page com
     es: ["Todos los derechos reservados." "Aviso legal" "Privacidad" "Créditos de las obras" "Del mismo autor" "Detener las animaciones"]
   }
   for [lang accueil] in accueils do
-    for page in ["" "legal" "privacy" "credits"] do
+    for page in ["" "today" "legal" "privacy" "credits"] do
       reponse = client.get(accueil + page)
       assert_eq(reponse.status 200)
       assert(contains(reponse.body "<html lang=\"{lang}\"") accueil + page)
@@ -45,6 +45,14 @@ test "l'affiche du site suit l'image publiée : ni chiffres, ni « Ce soir », n
   for lang in ["/" "/en/" "/es/"] do assert(not contains(client.get(lang).body "Ce soir") lang) end
   assert(not contains(page "a-chiffres") "les chiffres ne sont plus sur l'affiche")
   assert(not contains(page "Visiter") "l'adresse ne doit pas figurer sur l'affiche")
+end
+
+test "la page du jour dit quoi faire avant même que la série soit lue"
+  for [chemin texte] in [["/today" "La publication du jour"] ["/en/today" "Today's post"] ["/es/today" "La publicación del día"]] do
+    page = client.get(chemin).body
+    assert(contains(replace_all(page "&#39;|&#x27;|&apos;" "'") texte) chemin)
+    assert(contains(page "ARTEON-Instagram-Tool/publications") "{chemin} : l'adresse de la série")
+  end
 end
 
 test "une page absente est dite dans la langue de son adresse"

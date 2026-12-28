@@ -47,6 +47,23 @@ base = [
   ]]
 ]
 
+# La page « Du jour » : la série à enregistrer, à copier et à publier.
+jour = [
+  [".jour-date" "display:inline-block;padding:.45rem .95rem;border-radius:99rem;background:var(--jaune);color:var(--encre);font-weight:650"]
+  [".jour-partie" "padding:2.4rem 0 0;overflow:visible"]
+  [".jour-partie h2" "display:flex;align-items:center;gap:.8rem;font-size:clamp(1.45rem,6.4vw,2rem)"]
+  [".jour-partie>p" "margin:.7rem 0 1.3rem;max-width:40rem;color:var(--gris)"]
+  [".jour-rang" "flex:none;display:grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--bleu);color:#fff;font-size:1.1rem"]
+  [".jour-images" "list-style:none;margin:0;padding:0;display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))"]
+  [".jour-images li" "position:relative;animation:surgir .7s calc(var(--i)*.08s) backwards"]
+  [".jour img" "border-radius:.9rem;box-shadow:0 1rem 2.4rem -1rem rgb(15 26 58/.35);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto"]
+  [".jour-images img" "width:100%"]
+  [".jour-story" "width:min(100%,20rem)"]
+  [".jour-images .numero" "left:auto;right:.7rem;top:.7rem;pointer-events:none;box-shadow:0 .2rem .6rem rgb(15 26 58/.3)"]
+  [".jour-legende" "white-space:pre-wrap;overflow-wrap:anywhere;padding:1.2rem;border-radius:.9rem;background:#fff;color:#16161d;border:1.5px dashed var(--bleu);-webkit-user-select:all;user-select:all"]
+  [".jour-attente" "display:grid;justify-items:start;gap:1rem;min-height:14rem;align-content:center"]
+]
+
 # L'affiche : l'image publiée, aux mesures de l'outil (outil/cartes.ry).
 affiche = [
   [".affiche" "container-type:inline-size;position:relative;aspect-ratio:4/5;background:#fbfbfd;color:#16161d;overflow:hidden;line-height:1;text-align:left;user-select:none"]
@@ -408,4 +425,4 @@ animations = [
   ]]
 ]
 
-feuille = ecrire([..base ..affiche ..entete ..ouverture ..defile ..tirage ..etapes ..compteurs ..manege ..telephone ..installer ..questions ..textes ..pied ..animations])
+feuille = ecrire([..base ..affiche ..entete ..ouverture ..defile ..tirage ..etapes ..compteurs ..manege ..telephone ..installer ..questions ..textes ..jour ..pied ..animations])

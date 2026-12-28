@@ -29,7 +29,7 @@ fn _garder(dossier chemin fichier options)
   run(["curl" "-s" ..options "-o" cible "{serveur}{chemin}"])
 end
 
-racines = "static|_facile|en|es|legal|privacy|credits|offline|site\\.css|sw\\.js|sitemap\\.xml|robots\\.txt|manifest\\.webmanifest"
+racines = "static|_facile|en|es|today|legal|privacy|credits|offline|site\\.css|sw\\.js|sitemap\\.xml|robots\\.txt|manifest\\.webmanifest"
 
 ## Ajoute BASE devant les adresses du site, dans le HTML, le CSS, le JavaScript et les
 ## composants. Une adresse suit toujours un guillemet ou une parenthèse.
@@ -52,7 +52,7 @@ fn exporter(dossier)
 
   for langue in ["" "/en" "/es"] do
     _garder(dossier "{langue}/" "{langue}/index.html" ["-f"])?
-    for page in ["legal" "privacy" "credits"] do _garder(dossier "{langue}/{page}" "{langue}/{page}.html" ["-f"])? end
+    for page in ["today" "legal" "privacy" "credits"] do _garder(dossier "{langue}/{page}" "{langue}/{page}.html" ["-f"])? end
     _garder(dossier "{langue}/manifest.webmanifest" "{langue}/manifest.webmanifest" ["-f"])?
   end
   _garder(dossier "/offline" "offline.html" ["-f"])?

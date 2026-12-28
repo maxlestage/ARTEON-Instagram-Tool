@@ -69,7 +69,7 @@ fn toutes(arteon) = match list_folder("{arteon}/expositions")
 end
 
 ## Tire `nombre` œuvres au sort, chacune d'un artiste différent, en laissant de côté
-## celles déjà publiées ; quand il n'en reste plus assez, toutes reviennent.
+## celles déjà proposées ; quand il n'en reste plus assez, toutes reviennent.
 fn tirer(oeuvres deja nombre)
   neuves = oeuvres |> reject(fn(o) = contains(deja o.id))
   choix = _varier(shuffle(neuves) nombre)

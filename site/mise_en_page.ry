@@ -22,6 +22,7 @@ fn _sections(lang) = do
   t = commun.parle(lang)
   accueil = commun.lien(lang "/")
   [
+    [t("Du jour" "Today" "Hoy") commun.lien(lang "/today")]
     [t("Le tirage" "The draw" "El sorteo") accueil + "#tirage"]
     [t("Les étapes" "The steps" "Los pasos") accueil + "#etapes"]
     [t("Au téléphone" "On your phone" "En el móvil") accueil + "#telephone"]
@@ -46,8 +47,8 @@ fn _barre(lang) = do
   nav({class: "barre" "aria-label": t("Navigation rapide" "Quick navigation" "Navegación rápida")} [
     onglet("" icones.maison t("Accueil" "Home" "Inicio"))
     onglet("#etapes" icones.etapes t("Étapes" "Steps" "Pasos"))
-    onglet("#tirage" span("7") t("Tirage" "Draw" "Sorteo"))
-    onglet("#telephone" icones.telephone t("Mobile" "Phone" "Móvil"))
+    a({href: commun.lien(lang "/today")} [span("7") t("Du jour" "Today" "Hoy")])
+    onglet("#tirage" icones.de t("Tirage" "Draw" "Sorteo"))
     onglet("#questions" icones.question t("Aide" "Help" "Ayuda"))
   ])
 end
@@ -60,7 +61,7 @@ fn _colonne(titre liens) = nav({"aria-label": titre} [
 fn _pied(lang actuel) = do
   t = commun.parle(lang)
   l = fn(chemin) = commun.lien(lang chemin)
-  [tirer etapes mobile installer questions] = _sections(lang)
+  [jour tirer etapes mobile installer questions] = _sections(lang)
   footer({class: "pied"} [
     div({class: "pied-soleil" "aria-hidden": "true"})
     div({class: "large"} [
@@ -68,9 +69,9 @@ fn _pied(lang actuel) = do
         div([
           _marque(lang)
           p([t(
-            "Sept œuvres tirées au hasard dans le musée ARTEON, publiées sur Instagram avec leur description et leur artiste."
-            "Seven works drawn at random from the ARTEON museum, posted on Instagram with their description and their artist."
-            "Siete obras elegidas al azar en el museo ARTEON, publicadas en Instagram con su descripción y su artista."
+            "Sept œuvres tirées au hasard dans le musée ARTEON, prêtes à publier sur Instagram avec leur description et leur artiste."
+            "Seven works drawn at random from the ARTEON museum, ready to post on Instagram with their description and their artist."
+            "Siete obras elegidas al azar en el museo ARTEON, listas para publicar en Instagram con su descripción y su artista."
           )])
           div({class: "reseaux"} [
             a({href: commun.instagram rel: "noopener" "aria-label": "Instagram, arteon.virtuel"} [icones.instagram])
@@ -79,19 +80,19 @@ fn _pied(lang actuel) = do
           ])
         ])
         div({class: "pied-appel"} [
-          h3([t("Une nouvelle série ?" "A new series?" "¿Una nueva serie?")])
+          h3([t("La série du jour est prête" "Today's series is ready" "La serie del día está lista")])
           p([t(
-            "Sur la page GitHub de l'outil, touchez « Run workflow » : un carrousel de sept œuvres part sur le compte."
-            "On the tool's GitHub page, tap “Run workflow”: a carousel of seven works goes out to the account."
-            "En la página de GitHub de la herramienta, toque «Run workflow»: un carrusel de siete obras sale hacia la cuenta."
+            "Sept images, la légende et la story : il ne reste qu'à les publier."
+            "Seven images, the caption and the story: all that is left is to post them."
+            "Siete imágenes, la leyenda y la historia: solo queda publicarlas."
           )])
-          a({class: "bouton plein" href: commun.publier rel: "noopener"} [t("Lancer une publication" "Start a post" "Lanzar una publicación") icones.fleche])
+          a({class: "bouton plein" href: l("/today")} [t("Ouvrir la série du jour" "Open today's series" "Abrir la serie del día") icones.fleche])
         ])
       ])
       div({class: "colonnes"} [
-        _colonne("ARTEON 7" [tirer etapes mobile installer questions])
+        _colonne("ARTEON 7" [jour tirer etapes mobile installer questions])
         _colonne(t("L'outil" "The tool" "La herramienta") [
-          [t("Publier" "Post" "Publicar") commun.publier]
+          [t("Préparer une série" "Prepare a series" "Preparar una serie") commun.preparer]
           [t("Mode d'emploi" "User guide" "Guía de uso") commun.depot + "#readme"]
           [t("Dernières exécutions" "Latest runs" "Últimas ejecuciones") commun.depot + "/actions"]
           [t("Code source" "Source code" "Código fuente") commun.depot]

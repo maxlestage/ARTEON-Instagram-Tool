@@ -12,7 +12,9 @@ depot = "https://github.com/maxlestage/ARTEON-Instagram-Tool"
 musee = "https://github.com/maxlestage/ARTEON"
 instagram = "https://www.instagram.com/arteon.virtuel/"
 ## La page de GitHub où le bouton « Run workflow » lance une publication.
-publier = depot + "/actions/workflows/publier.yml"
+preparer = depot + "/actions/workflows/preparer.yml"
+## Où l'outil dépose la série du jour.
+serie = "https://raw.githubusercontent.com/maxlestage/ARTEON-Instagram-Tool/publications"
 
 ## Un texte dans les trois langues, côte à côte : t = parle("en") ; t("Accueil" "Home" "Inicio").
 fn parle(lang) = match lang

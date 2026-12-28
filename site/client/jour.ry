@@ -1,0 +1,50 @@
+# La série du jour, à publier à la main : l'outil la dépose chaque matin sur GitHub, dans la
+# branche « publications ». Cette page la lit et montre quoi enregistrer et quoi copier.
+
+type Message = Recue(resultat) | Relire
+
+fn init(props) = with_effects({..props tirage: None erreur: false} [fetch_json("{props.adresse}/tirage.json" Recue)])
+
+fn update(etat message) = match message
+  Recue(Ok(tirage)) -> {..etat tirage: Some(tirage) erreur: false}
+  Recue(Err(_)) -> {..etat erreur: true}
+  Relire -> with_effects({..etat erreur: false} [fetch_json("{etat.adresse}/tirage.json" Recue)])
+end
+
+## « 2026-12-28-071700 » devient « 28/12/2026 ».
+fn _date(date) = do
+  [annee mois jour] = split(date "-") |> take(3)
+  "{jour}/{mois}/{annee}"
+end
+
+fn _partie(n titre aide contenu) = section({class: "jour-partie"} [
+  h2([span({class: "jour-rang" "aria-hidden": "true"} "{n}") titre])
+  p([aide])
+  contenu
+])
+
+fn _serie(etat tirage) = do
+  t = etat.textes
+  div({class: "jour-serie"} [
+    p({class: "jour-date"} ["{t.prete} {_date(tirage.date)}"])
+    _partie(1 t.images t.images_aide ol({class: "jour-images"} (tirage.oeuvres |> enumerate |> map(fn([i o]) = li({style: {"--i": i}} [
+      img({src: "{etat.adresse}/{o.image}" alt: "{o.titre}, {o.artiste}" width: 1080 height: 1350})
+      span({class: "numero" "aria-hidden": "true"} "{i + 1}")
+    ])))))
+    _partie(2 t.legende t.legende_aide div({class: "jour-legende"} [tirage.legendes[etat.langue]]))
+    if tirage.story == "" then () else _partie(3 t.story t.story_aide img({class: "jour-story" src: "{etat.adresse}/{tirage.story}" alt: t.story_alt width: 1080 height: 1920}))
+  ])
+end
+
+fn view(etat) = div({class: "jour"} [
+  match etat.tirage
+    Some(tirage) -> _serie(etat tirage)
+    None if etat.erreur -> div({class: "jour-attente" role: "status"} [
+      p([etat.textes.absente])
+      button({type: "button" class: "bouton plein" on_click: Relire} [etat.textes.relire])
+    ])
+    None -> div({class: "jour-attente" role: "status"} [span({class: "de roule" "aria-hidden": "true"} "7") p([etat.textes.attente])])
+  end
+])
+
+component = {name: "jour" init update view}
