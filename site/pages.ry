@@ -49,7 +49,7 @@ end
 
 fn _perdu(lang chemin statut titre texte) = mise_en_page.document(lang chemin {titre: "{titre} · ARTEON 7" description: texte statut: statut json_ld: ()} [
   section({class: "perdu"} [
-    div({"aria-hidden": "true"} [tirage.affiche(commun.affiche(commun.oeuvres[11]) commun.reglages.surtitre commun.chiffres)])
+    div({"aria-hidden": "true"} [tirage.affiche(commun.affiche(commun.oeuvres[11]) commun.reglages.surtitre)])
     h1([titre])
     p([texte])
     a({class: "bouton plein" href: commun.lien(lang "/")} [commun.parle(lang)("Revenir à l'accueil" "Back to the home page" "Volver al inicio")])

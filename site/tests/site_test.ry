@@ -37,12 +37,13 @@ test "tout ce que le service worker garde existe"
   for chemin in liste do assert_eq([chemin client.get(chemin).status] [chemin 200]) end
 end
 
-test "l'affiche du site a les chiffres et l'accroche de l'image publiée, sans adresse"
+test "l'affiche du site suit l'image publiée : ni chiffres, ni « Ce soir », ni adresse"
   page = client.get("/").body
   for texte in ["Un musée virtuel en 3D" "<p class=\"a-accroche\"" "166\u{202f}904" "50\u{202f}838" "salles en 3D"] do
     assert(contains(page texte) texte)
   end
   for lang in ["/" "/en/" "/es/"] do assert(not contains(client.get(lang).body "Ce soir") lang) end
+  assert(not contains(page "a-chiffres") "les chiffres ne sont plus sur l'affiche")
   assert(not contains(page "Visiter") "l'adresse ne doit pas figurer sur l'affiche")
 end
 

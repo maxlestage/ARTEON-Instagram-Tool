@@ -30,7 +30,7 @@ fn lien(lang chemin) = if lang == "fr" then chemin else "/{lang}{chemin}"
 
 oeuvres = unwrap(and_then(read_file("donnees/oeuvres.json") parse_json))
 
-## Les réglages de l'image publiée, les mêmes que ceux de l'outil.
+## Le surtitre de l'image publiée, le même que celui de l'outil, et les chiffres du musée.
 reglages = unwrap(and_then(read_file("../outil/publication.json") parse_json))
 
 fn image(o) = "/static/oeuvres/{o.image}"
@@ -49,7 +49,7 @@ fn affiche(o) = do
     accroche: accroche
     titre: o.fr.titre
     detail: detail
-    tailles: [taille(accroche 54 1000) taille(o.fr.titre 34 800) taille(detail 24 800)]
+    tailles: [taille(accroche 54 1000) taille(o.fr.titre 34 880) taille(detail 24 880)]
   }
 end
 

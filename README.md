@@ -60,9 +60,9 @@ Le jeton d'Instagram vaut 60 jours. Deux façons de faire :
 - **À la main** : refaire les étapes 3 et 4 avant la date.
 - **Tout seul** : créer un [jeton GitHub limité](https://github.com/settings/personal-access-tokens/new) à ce dépôt, avec l'autorisation « Secrets : Read and write », et le ranger dans un second secret nommé `JETON_GITHUB`. Le jeton d'Instagram est alors prolongé chaque lundi.
 
-## Changer les textes de l'image
+## Changer le texte de l'image
 
-[`outil/publication.json`](outil/publication.json) contient le surtitre et les quatre chiffres. Il se modifie sur GitHub, avec le crayon. L'image publiée et le site suivent.
+[`outil/publication.json`](outil/publication.json) contient le surtitre de l'image, et les quatre chiffres du musée montrés sur le site. Il se modifie sur GitHub, avec le crayon.
 
 ## Le site
 

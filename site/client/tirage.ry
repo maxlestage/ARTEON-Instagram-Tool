@@ -1,9 +1,9 @@
 # Le tirage, dans le navigateur : sept œuvres au hasard sur le mur, le carrousel qu'elles
 # forment, et la story du jour. Rien n'est envoyé à Instagram : c'est un aperçu.
 
-## L'image publiée sur Instagram, en HTML : le logo, l'accroche, l'œuvre dans sa carte, les
-## chiffres. Elle garde ses proportions à toutes les tailles (style.ry, « .affiche »).
-fn affiche(a surtitre chiffres) = div({class: "affiche" lang: "fr"} [
+## L'image publiée sur Instagram, en HTML : le logo, l'accroche, l'œuvre dans sa
+## carte. Elle garde ses proportions à toutes les tailles (style.ry, « .affiche »).
+fn affiche(a surtitre) = div({class: "affiche" lang: "fr"} [
   div({class: "a-tete"} [img({src: "/static/img/logo.webp" alt: "" width: 192 height: 192}) span("ARTEON")])
   p({class: "a-surtitre"} [surtitre])
   p({class: "a-accroche" style: {"--t": a.tailles[0]}} [a.accroche])
@@ -12,7 +12,6 @@ fn affiche(a surtitre chiffres) = div({class: "affiche" lang: "fr"} [
     p({class: "a-titre" style: {"--t": a.tailles[1]}} [a.titre])
     p({class: "a-detail" style: {"--t": a.tailles[2]}} [a.detail])
   ])])
-  div({class: "a-chiffres"} (chiffres |> map(fn([n quoi]) = span([strong([n]) small([quoi])]))))
 ])
 
 type Message = Tirer | Melanger | Choisir(rang) | Glisser(pas) | Aimer
@@ -59,7 +58,7 @@ fn _publication(etat) = do
       span({class: "publication-rang"} "{etat.choisie + 1}/7")
     ])
     div({class: "publication-image"} [
-      div({class: "carrousel" style: {"--c": etat.choisie}} (etat.ordre |> map(fn(i) = affiche(etat.oeuvres[i].affiche etat.surtitre etat.chiffres))))
+      div({class: "carrousel" style: {"--c": etat.choisie}} (etat.ordre |> map(fn(i) = affiche(etat.oeuvres[i].affiche etat.surtitre))))
       button({type: "button" class: "cote avant" "aria-label": etat.textes.precedente on_click: Glisser(-1)} [span("‹")])
       button({type: "button" class: "cote apres" "aria-label": etat.textes.suivante on_click: Glisser(1)} [span("›")])
     ])
@@ -105,7 +104,6 @@ fn _story(etat) = do
           p([join(take(noms moitie) " · ")])
           p([join(drop(noms moitie) " · ")])
         ])
-        div({class: "a-chiffres"} (etat.chiffres |> map(fn([n quoi]) = span([strong([n]) small([quoi])]))))
       ])
     ])
   ])

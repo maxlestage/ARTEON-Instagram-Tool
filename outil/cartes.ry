@@ -1,7 +1,7 @@
-# Les images publiées, à l'identique de la première publication d'arteon.virtuel : le logo, le
-# titre, l'œuvre dans sa carte blanche avec son cartel et les chiffres du musée, sans
-# « Ce soir » ni l'adresse du site. 1080 × 1350 pixels, en JPEG. Les positions et les tailles sont celles
-# de cette publication, mesurées au pixel ; les textes et les chiffres sont dans
+# Les images publiées, sur le modèle de la première publication d'arteon.virtuel : le logo, le
+# titre et l'œuvre dans sa carte blanche avec son cartel, sans « Ce soir », ni les chiffres du
+# musée, ni l'adresse du site. 1080 × 1350 pixels, en JPEG. Les tailles de l'en-tête et des
+# textes sont celles de cette publication, mesurées au pixel ; le surtitre est dans
 # publication.json.
 # La story, 1080 × 1920, reprend les mêmes pièces autour des œuvres du jour.
 #
@@ -18,16 +18,13 @@ encre = "#16161d"
 gris = "#5d5d6e"
 trait = "#e4e4ec"
 bleu = "#1d3f8f"
-jaune = "#f2b705"
-rouge = "#d4572a"
-vert = "#2f6b4f"
 
 # La place de l'œuvre dans la carte, et le bord de la carte autour d'elle.
-largeur = 800
-hauteur = 629
+largeur = 880
+hauteur = 792
 bord = 28
 haut = 337
-bas = 1114
+bas = 1277
 
 ## « La Nuit étoilée. », sans ce que le titre met entre parenthèses.
 fn accroche(titre) = do
@@ -81,25 +78,6 @@ fn _rectangle(couleur x y x2 y2 rayon) = do
   ["-fill" couleur "-draw" if rayon == 0 then "rectangle {coins}" else "roundrectangle {coins} {rayon * 2},{rayon * 2}"]
 end
 
-fn _chiffre(i valeur libelle couleur y) = do
-  x = 60 + 244 * i
-  [
-    .._rectangle("#ffffff" x y x + 228 y + 132 14)
-    .._rectangle("#ffffff" x y x + 20 y + 132 0)
-    .._rectangle(couleur x y x + 6 y + 132 0)
-    .._texte(gras 48 encre x + 24 y + 66 nombre(valeur) 0)
-    .._texte(normal 24 encre x + 24 y + 105 libelle 0)
-  ]
-end
-
-## Les quatre chiffres du musée, à la hauteur `y`.
-fn _chiffres(r y) = [
-  .._chiffre(0 r.expositions "expositions" bleu y)
-  .._chiffre(1 r.oeuvres "œuvres" jaune y)
-  .._chiffre(2 r.artistes "artistes" rouge y)
-  .._chiffre(3 r.salles "salles en 3D" vert y)
-]
-
 ## Le logo, le trait, le surtitre et l'accroche, `y` pixels sous le haut de l'image.
 fn _entete(commande r taille phrase y)
   surtitre = _centre(commande gras 23 bleu 1 241 + y upper(r.surtitre) 4.86)?
@@ -152,7 +130,6 @@ fn dessiner(o source sortie)
     "-gravity" "NorthWest" "-geometry" "+{1080 - l}+{(haut_carte + bord - 1) * 2}" "-composite"
     .._texte(gras taille_titre encre 540 - largeur // 2 bas_carte - 73 titre 0)
     .._texte(normal taille_cartel gris 540 - largeur // 2 bas_carte - 34 detail 0)
-    .._chiffres(reglages 1145)
     .._jpeg("1080x1350" sortie)
   ] {seconds: 60})
 end
@@ -172,7 +149,7 @@ fn story(oeuvres sortie)
     |> all_ok
   larges = enumerate(proportions?) |> sort_by(fn([_ p]) = -p) |> take(2) |> map(fn([i _]) = i)
   rangs = [..(0..6 |> reject(fn(i) = contains(larges i))) ..larges]
-  [w h ecart] = [217 248 12]
+  [w h ecart] = [217 290 12]
   images = zip(rangs places) |> flat_map(fn([i [c r cs rs]]) = do
     taille = "{(w * cs + ecart * (cs - 1)) * 2}x{(h * rs + ecart * (rs - 1)) * 2}"
     ["(" oeuvres[i].source "-auto-orient" "-colorspace" "sRGB" "-strip" "-resize" taille + "^" "-gravity" "North" "-extent" taille ")"
@@ -185,11 +162,10 @@ fn story(oeuvres sortie)
   run([
     commande "-size" "2160x3840" "xc:{fond}"
     .._entete(commande reglages 54 "Sept œuvres." 190)?
-    .._carte(60 527 1020 1430 1920)
+    .._carte(60 527 1020 1556 1920)
     ..images
-    .._centre(commande normal min(t1 t2) gris 0 1364 ligne1 0)?
-    .._centre(commande normal min(t1 t2) gris 0 1400 ligne2 0)?
-    .._chiffres(reglages 1460)
+    .._centre(commande normal min(t1 t2) gris 0 1490 ligne1 0)?
+    .._centre(commande normal min(t1 t2) gris 0 1526 ligne2 0)?
     .._jpeg("1080x1920" sortie)
   ] {seconds: 60})
 end

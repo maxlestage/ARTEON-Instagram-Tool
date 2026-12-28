@@ -6,12 +6,12 @@ use mise_en_page
 use client/tirage
 use client/manege
 
-fn _affiche(o) = tirage.affiche(commun.affiche(o) commun.reglages.surtitre commun.chiffres)
+fn _affiche(o) = tirage.affiche(commun.affiche(o) commun.reglages.surtitre)
 
 ## La même affiche, avec sa place dans une série (--i).
 fn _affiche_n(o i) = do
   a = commun.affiche(o)
-  div({class: "place" style: {"--i": i}} [tirage.affiche(a commun.reglages.surtitre commun.chiffres)])
+  div({class: "place" style: {"--i": i}} [tirage.affiche(a commun.reglages.surtitre)])
 end
 
 fn _intro(titre texte) = div({class: "intro apparait"} [h2([titre]) p([texte])])
@@ -68,7 +68,6 @@ fn _tirage(t lang) = section({id: "tirage"} [div({class: "large"} [
       credit: _credit(o)
     })
     surtitre: commun.reglages.surtitre
-    chiffres: commun.chiffres
     accroche: "Sept œuvres."
     textes: {
       tirer: t("Tirer sept œuvres" "Draw seven works" "Sacar siete obras")
@@ -106,9 +105,9 @@ fn _etapes(t) = do
         "Siete obras de siete artistas distintos, de todas las exposiciones. Las ya publicadas solo vuelven cuando han pasado todas las demás."
       ) div({class: "casier"} (slice(commun.oeuvres 7 19) |> enumerate |> map(fn([i o]) = vignette(ordre[i] - 7 o)))))
       _etape(1 t("Il dessine les images" "It designs the images" "Dibuja las imágenes") t(
-        "Le logo, le titre, l'œuvre entière dans sa carte blanche, son cartel et les chiffres du musée : toujours la même mise en page."
-        "The logo, the title, the whole work in its white card, its label and the museum's figures: always the same layout."
-        "El logo, el título, la obra entera en su tarjeta blanca, su cartela y las cifras del museo: siempre la misma composición."
+        "Le logo, le titre, l'œuvre entière dans sa carte blanche et son cartel : toujours la même mise en page."
+        "The logo, the title, the whole work in its white card and its label: always the same layout."
+        "El logo, el título, la obra entera en su tarjeta blanca y su cartela: siempre la misma composición."
       ) div({class: "compose affiche-seule"} [_affiche(commun.oeuvres[2])]))
       _etape(2 t("Il écrit la légende" "It writes the caption" "Escribe la leyenda") t(
         "Pour chacune des sept œuvres : son titre, son artiste, son année et sa description. En français, en anglais ou en espagnol, au choix."
@@ -142,9 +141,9 @@ fn _chiffres(t) = do
     _intro(
       t("Un musée derrière chaque image" "A museum behind every image" "Un museo detrás de cada imagen")
       t(
-        "Les œuvres viennent d'ARTEON, un musée virtuel en 3D. Ses chiffres figurent au bas de chaque publication."
-        "The works come from ARTEON, a virtual museum in 3D. Its figures appear at the bottom of every post."
-        "Las obras vienen de ARTEON, un museo virtual en 3D. Sus cifras aparecen al pie de cada publicación."
+        "Les œuvres viennent d'ARTEON, un musée virtuel en 3D."
+        "The works come from ARTEON, a virtual museum in 3D."
+        "Las obras vienen de ARTEON, un museo virtual en 3D."
       ))
     ul({class: "compteurs"} (commun.chiffres |> enumerate |> map(fn([i [n _]]) = li({class: "compteur" style: {"--c": couleurs[i]}} [
       span({class: "lire"} [n])
