@@ -74,6 +74,8 @@ test "prépare les sept images, la story et la légende dans les trois langues"
   assert_eq(len(tirage.oeuvres) 7)
   for f in tirage.oeuvres do assert_eq(unwrap(run(["identify" "-format" "%m %wx%h" "{dossier}/{f.image}"])) "JPEG 1080x1350") end
   assert_eq(unwrap(run(["identify" "-format" "%m %wx%h" "{dossier}/{tirage.story}"])) "JPEG 1080x1920")
+  contenu = lines(unwrap(run(["unzip" "-Z1" "{dossier}/{tirage.archive}"]))) |> filter(fn(l) = l != "")
+  assert_eq(contenu ["1.jpg" "2.jpg" "3.jpg" "4.jpg" "5.jpg" "6.jpg" "7.jpg" "story.jpg"])
   assert_eq(sort(keys(tirage.legendes)) ["en" "es" "fr"])
   assert(contains(dit "```text\n{tirage.legendes.fr}\n```") "la légende à copier")
 end

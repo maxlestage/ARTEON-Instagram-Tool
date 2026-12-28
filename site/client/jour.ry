@@ -23,10 +23,20 @@ fn _partie(n titre aide contenu) = section({class: "jour-partie"} [
   contenu
 ])
 
+## Le fichier zip, et comment ranger ses images dans Photos.
+fn _archive(etat tirage) = match get(tirage "archive")
+  Some(archive) -> div({class: "jour-zip"} [
+    a({class: "bouton plein" href: "{etat.adresse}/{archive}" download: true} [etat.textes.zip])
+    p([etat.textes.zip_aide])
+  ])
+  None -> ()
+end
+
 fn _serie(etat tirage) = do
   t = etat.textes
   div({class: "jour-serie"} [
     p({class: "jour-date"} ["{t.prete} {_date(tirage.date)}"])
+    _archive(etat tirage)
     _partie(1 t.images t.images_aide ol({class: "jour-images"} (tirage.oeuvres |> enumerate |> map(fn([i o]) = li({style: {"--i": i}} [
       img({src: "{etat.adresse}/{o.image}" alt: "{o.titre}, {o.artiste}" width: 1080 height: 1350})
       span({class: "numero" "aria-hidden": "true"} "{i + 1}")

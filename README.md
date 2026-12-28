@@ -13,10 +13,10 @@ L'outil et le site sont écrits en [Rythme](https://github.com/maxlestage/Rythme
 ## Publier, depuis un téléphone
 
 1. Ouvrir [la série du jour](https://maxlestage.github.io/ARTEON-Instagram-Tool/today).
-2. Appuyer longuement sur chacune des sept images, dans l'ordre, puis **Enregistrer dans Photos**.
+2. Toucher **Tout télécharger (zip)** : les sept images et la story. Sur iPhone, ouvrir Fichiers, Téléchargements, toucher le zip, puis dans le dossier créé : **⋯**, **Sélectionner**, **Tout sélectionner**, **Partager**, **Enregistrer les images**. Ou bien appuyer longuement sur chaque image, puis **Enregistrer dans Photos**.
 3. Appuyer longuement sur la légende : elle se sélectionne en entier. Toucher **Copier**.
 4. Dans Instagram, créer une publication, choisir les sept images ensemble, coller la légende.
-5. Enregistrer la story de la même façon, et la publier en story.
+5. Publier la dernière image, `story`, en story.
 
 La série est préparée chaque jour à 8 h 17 à Paris (9 h 17 en été). GitHub peut avoir du retard.
 
