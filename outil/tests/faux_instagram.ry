@@ -18,9 +18,15 @@ fn repondre(req)
   chemin = req.path
   corps = unwrap_or(parse_json(req.body) {})
   if starts_with(chemin "/refresh_access_token") then return _json(200 {access_token: "jeton-neuf" token_type: "bearer" expires_in: 5183944})
-  if not contains(text(req.headers) "Bearer jeton-essai") then return _refus("Invalid OAuth access token: jeton-faux")
-  if chemin == "/v27.0/me" then return _json(200 {user_id: "17841" username: "arteon.virtuel" account_type: "Business"})
+  # Le jeton de la connexion unifiée ouvre plusieurs comptes ; celui de « EAA-autre », un seul.
+  if starts_with(chemin "/v27.0/me/assigned_instagram_accounts") then
+    if contains(text(req.headers) "Bearer EAA-essai") then return _json(200 {data: [{id: "99" username: "perso"} {id: "17841" username: "arteon.virtuel"}]})
+    if contains(text(req.headers) "Bearer EAA-autre") then return _json(200 {data: [{id: "99" username: "perso"}]})
+  end
+  if not contains(text(req.headers) "Bearer jeton-essai") and not contains(text(req.headers) "Bearer EAA-essai") then return _refus("Invalid OAuth access token: jeton-faux")
+  if chemin == "/v27.0/me" then return _json(200 {user_id: "17841" username: "arteon.virtuel"})
   if ends_with(chemin "/content_publishing_limit") then return _json(200 {data: [{quota_usage: 3}]})
+  if starts_with(chemin "/v27.0/99") then return _refus("un autre compte que prévu")
   if ends_with(chemin "/media") then
     if contains(to_json(corps) "refusee") then return _refus("Only photo or video can be accepted as media type.")
     return _json(200 {id: "c" + _suite({media: corps})})

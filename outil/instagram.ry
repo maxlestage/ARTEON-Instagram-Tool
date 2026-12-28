@@ -1,8 +1,16 @@
-# L'API officielle d'Instagram (Instagram API with Instagram Login), pour un compte
-# professionnel : https://developers.facebook.com/documentation/instagram-platform/content-publishing
-# Le jeton vient de INSTAGRAM_TOKEN et n'est jamais affiché.
+# L'API officielle d'Instagram, pour un compte professionnel :
+# https://developers.facebook.com/documentation/instagram-platform/content-publishing
+# Le jeton vient de INSTAGRAM_TOKEN et n'est jamais affiché. Meta en donne de deux sortes :
+#   connexion unifiée (celle qu'il recommande) : « EAA… », sur graph.facebook.com ;
+#   connexion Instagram : « IG… », sur graph.instagram.com, valable 60 jours.
 
-api = unwrap_or(env("INSTAGRAM_API") "https://graph.instagram.com")
+fn est_unifie(jeton) = starts_with(jeton "EAA")
+
+fn _api(jeton) = match env("INSTAGRAM_API")
+  Some(adresse) -> adresse
+  None -> if est_unifie(jeton) then "https://graph.facebook.com" else "https://graph.instagram.com"
+end
+
 version = "v27.0"
 # Les secondes entre deux questions sur la préparation d'une image.
 attente = unwrap_or(parse_float(unwrap_or(env("INSTAGRAM_ATTENTE") "5")) 5.0)
@@ -12,18 +20,32 @@ fn _entetes(jeton) = {authorization: "Bearer {jeton}" "content-type": "applicati
 ## Un message d'erreur sans le jeton, même si le serveur le répète.
 fn _taire(jeton message) = if jeton == "" then message else replace(message jeton "•••")
 
-fn _lire(jeton chemin) = http_get("{api}/{version}/{chemin}" _entetes(jeton))
+fn _lire(jeton chemin) = http_get("{_api(jeton)}/{version}/{chemin}" _entetes(jeton))
   |> map_err(fn(e) = _taire(jeton e))
   |> and_then(parse_json)
 
-fn _envoyer(jeton chemin corps) = http_post("{api}/{version}/{chemin}" to_json(corps) _entetes(jeton))
+fn _envoyer(jeton chemin corps) = http_post("{_api(jeton)}/{version}/{chemin}" to_json(corps) _entetes(jeton))
   |> map_err(fn(e) = _taire(jeton e))
   |> and_then(parse_json)
 
 fn _id(reponse) = ok_or(get(reponse "id") "Instagram n'a pas donné d'identifiant")
 
-## Le compte du jeton : {user_id username account_type}.
-fn compte(jeton) = _lire(jeton "me?fields=user_id,username,account_type")
+fn _comptes(jeton) = if est_unifie(jeton)
+  then _lire(jeton "me/assigned_instagram_accounts?fields=id,username")
+    |> map(fn(reponse) = reponse.data |> map(fn(c) = {user_id: c.id username: c.username}))
+  else _lire(jeton "me?fields=user_id,username") |> map(fn(c) = [{user_id: c.user_id username: c.username}])
+
+## Le compte où publier : {user_id username}. Le jeton peut en ouvrir d'autres, jamais utilisés.
+fn compte(jeton attendu)
+  comptes = _comptes(jeton)?
+  match comptes |> filter(fn(c) = c.username == attendu)
+    [trouve ..] -> Ok(trouve)
+    [] -> do
+      noms = if is_empty(comptes) then "aucun compte" else comptes |> map(fn(c) = "@" + c.username) |> join(", ")
+      Err("le jeton n'ouvre pas @{attendu}, mais : {noms}")
+    end
+  end
+end
 
 ## Ce que le compte a publié avec l'API depuis vingt-quatre heures. Instagram ne répond que si
 ## le jeton a l'autorisation de publier.
@@ -76,6 +98,6 @@ fn publier_carrousel(jeton compte_id images legende)
 end
 
 ## Prolonge le jeton de 60 jours : {access_token expires_in}.
-fn prolonger(jeton) = http_get("{api}/refresh_access_token?grant_type=ig_refresh_token&access_token={url_encode(jeton)}")
+fn prolonger(jeton) = http_get("{_api(jeton)}/refresh_access_token?grant_type=ig_refresh_token&access_token={url_encode(jeton)}")
   |> map_err(fn(e) = _taire(jeton e))
   |> and_then(parse_json)

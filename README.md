@@ -29,23 +29,17 @@ Chaque jour à 18 h 17 à Paris (19 h 17 en été), le carrousel et sa story par
 
 **2. L'application Meta.**
 
-1. Ouvrir [developers.facebook.com/apps](https://developers.facebook.com/apps/) et se connecter avec un compte Facebook. La première fois, Meta demande de s'inscrire comme développeur.
-2. **Create App** (Créer une application).
-3. Cas d'utilisation : **Other** (Autre), puis **Next**.
-4. Type : **Business** (Entreprise), puis **Next**.
-5. Un nom, par exemple « ARTEON 7 », une adresse e-mail, puis **Create app**.
-6. Dans la liste des produits, à **Instagram**, toucher **Set up** (Configurer).
+1. Ouvrir [developers.facebook.com](https://developers.facebook.com/), toucher **Login**, puis **Démarrer** pour s'inscrire comme développeur (la première fois).
+2. **Mes applications**, **Créer une application**, avec le cas d'utilisation **Gérer les messages et les contenus sur Instagram**, et un portefeuille professionnel.
 
 **3. Le jeton.**
 
-1. Menu de gauche : **Instagram**, puis **API setup with Instagram business login**.
-2. Ajouter le compte arteon.virtuel et se connecter à Instagram.
-3. À côté du compte, toucher **Generate token** et accepter. Les autorisations nécessaires sont `instagram_business_basic` et `instagram_business_content_publish`.
-4. Copier le jeton : Meta ne l'affiche qu'une fois.
+1. Dans l'application : **Cas d'utilisation**, **Gérer les messages et les contenus sur Instagram**, **Personnaliser**, puis **API setup with Unified login** (connexion unifiée). La connexion Facebook est obsolète.
+2. Ouvrir **Generate access tokens**, toucher **Add account** et inviter arteon.virtuel comme testeur Instagram.
+3. Accepter l'invitation sur instagram.com, connecté à arteon.virtuel : Réglages, Autorisations du site web, Applications et sites web, Invitations de testeur.
+4. Toucher **Generate token**, accepter, et copier le jeton : Meta ne l'affiche qu'une fois.
 
-Si Meta refuse le compte (« Insufficient developer role »), l'ajouter dans **App roles**, **Roles**, comme testeur Instagram, puis accepter l'invitation sur instagram.com : Réglages, Applications et sites web, Invitations de testeur.
-
-Pour publier sur son propre compte, l'accès standard suffit : la validation de l'application par Meta n'est pas demandée.
+Les autorisations nécessaires sont `instagram_basic` et `instagram_content_publish`. Pour son propre compte, l'accès standard suffit : la validation de l'application par Meta n'est pas demandée.
 
 **4. Le secret.** Ouvrir [New secret](https://github.com/maxlestage/ARTEON-Instagram-Tool/settings/secrets/actions/new), écrire `INSTAGRAM_TOKEN` dans **Name**, coller le jeton dans **Secret**, puis **Add secret**. Ne jamais mettre le jeton ailleurs : ce dépôt est public.
 
@@ -55,14 +49,13 @@ Le secret est chiffré par GitHub et n'est jamais affiché.
 
 ### Prolonger le jeton
 
-Le jeton d'Instagram vaut 60 jours. Deux façons de faire :
+Le jeton de la connexion unifiée commence par `EAA`. Sa durée est choisie chez Meta, et l'outil ne le prolonge pas : s'il expire, le mode **verifier** le dit, et il faut refaire les étapes 3 et 4.
 
-- **À la main** : refaire les étapes 3 et 4 avant la date.
-- **Tout seul** : créer un [jeton GitHub limité](https://github.com/settings/personal-access-tokens/new) à ce dépôt, avec l'autorisation « Secrets : Read and write », et le ranger dans un second secret nommé `JETON_GITHUB`. Le jeton d'Instagram est alors prolongé chaque lundi.
+L'outil accepte aussi un jeton de la connexion Instagram, qui commence par `IG` et vaut 60 jours. Pour qu'il soit prolongé chaque lundi, créer un [jeton GitHub limité](https://github.com/settings/personal-access-tokens/new) à ce dépôt, avec l'autorisation « Secrets : Read and write », et le ranger dans un second secret nommé `JETON_GITHUB`.
 
 ## Changer le texte de l'image
 
-[`outil/publication.json`](outil/publication.json) contient le surtitre de l'image, et les quatre chiffres du musée montrés sur le site. Il se modifie sur GitHub, avec le crayon.
+[`outil/publication.json`](outil/publication.json) contient le compte où publier (l'outil refuse tous les autres), le surtitre de l'image, et les quatre chiffres du musée montrés sur le site. Il se modifie sur GitHub, avec le crayon.
 
 ## Le site
 

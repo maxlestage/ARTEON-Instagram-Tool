@@ -85,6 +85,12 @@ fn _jeton() = match env("INSTAGRAM_TOKEN")
   _ -> Err("le secret INSTAGRAM_TOKEN manque (README.md, « Relier Instagram »)")
 end
 
+## Le compte écrit dans outil/publication.json, et lui seul.
+fn _compte(jeton) = do
+  reglages = and_then(read_file("outil/publication.json") parse_json)
+  reglages |> and_then(fn(r) = instagram.compte(jeton r.compte))
+end
+
 ## Écrit la publication du jour en tête de l'historique.
 fn _retenir(publications publication)
   chemin = "{publications}/historique.json"
@@ -103,7 +109,7 @@ fn reprendre(o)
   tirage = _lire_json("{publications}/tirage.json" {date: "" story: ""})
   if fiche.story != "" or tirage.date != fiche.date or tirage.story == "" then return Ok("✅ La publication du jour est déjà en ligne : {fiche.lien}")
   jeton = _jeton()?
-  compte = instagram.compte(jeton)?
+  compte = _compte(jeton)?
   adresse = remove_suffix(_option(o "adresse" "") "/")
   story = instagram.publier_story(jeton compte.user_id "{adresse}/{tirage.story}")?
   _retenir(publications {..fiche story: story.media})?
@@ -117,7 +123,7 @@ fn publier(o)
   if adresse == "" then return Err("--adresse : l'adresse publique du dossier des images")
   tirage = and_then(read_file("{publications}/tirage.json") parse_json)?
   jeton = _jeton()?
-  compte = instagram.compte(jeton)?
+  compte = _compte(jeton)?
   images = tirage.oeuvres |> map(fn(f) = {url: "{adresse}/{f.image}" alternatif: f.alternatif})
   publiee = instagram.publier_carrousel(jeton compte.user_id images tirage.legende)?
   fiche = {
@@ -142,24 +148,21 @@ end
 ## Essaie le jeton sans rien publier : le compte, puis l'autorisation de publier.
 fn verifier(_)
   jeton = _jeton()?
-  compte = instagram.compte(jeton) |> map_err(fn(e) = "Instagram refuse le jeton : créez-en un nouveau (README.md, « Relier Instagram »). {e}")
+  compte = _compte(jeton) |> map_err(fn(e) = "Instagram refuse le jeton (README.md, « Relier Instagram ») : {e}")
   compte = compte?
   publies = instagram.publications_du_jour(jeton compte.user_id)
-    |> map_err(fn(e) = "@{compte.username} est relié, mais le jeton ne permet pas de publier : il lui faut instagram_business_content_publish. {e}")
+    |> map_err(fn(e) = "@{compte.username} est relié, mais le jeton ne permet pas de publier : il lui faut l'autorisation « content_publish ». {e}")
   publies = publies?
-  genre = match lower(text(unwrap_or(get(compte "account_type") "")))
-    "business" -> "entreprise"
-    "media_creator" -> "créateur (la story peut être refusée : préférez « entreprise »)"
-    autre -> autre
-  end
-  Ok("✅ Le jeton fonctionne et peut publier\n✅ Compte : @{compte.username}, {genre}\n✅ Publications des dernières vingt-quatre heures par l'outil : {publies}")
+  Ok("✅ Le jeton fonctionne et peut publier\n✅ Compte : @{compte.username}\n✅ Publications des dernières vingt-quatre heures par l'outil : {publies}")
 end
 
 ## Prolonge le jeton de 60 jours et l'écrit dans un fichier, jamais à l'écran.
 fn jeton(o)
   sortie = _option(o "sortie" "")
   if sortie == "" then return Err("--sortie : le fichier où écrire le nouveau jeton")
-  neuf = instagram.prolonger(_jeton()?)?
+  actuel = _jeton()?
+  if instagram.est_unifie(actuel) then return Ok("🔑 Jeton de la connexion unifiée : rien à prolonger ici")
+  neuf = instagram.prolonger(actuel)?
   write_file(sortie neuf.access_token)?
   Ok("🔑 Jeton prolongé de {neuf.expires_in // 86400} jours")
 end
