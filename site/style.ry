@@ -49,7 +49,7 @@ base = [
 
 # La page « Du jour » : la série à enregistrer, à copier et à publier.
 jour = [
-  [".jour-date" "display:inline-block;padding:.45rem .95rem;border-radius:99rem;background:var(--jaune);color:var(--encre);font-weight:650"]
+  [".jour-date" "font-weight:650;color:var(--bleu)"]
   [".jour-zip" "margin-top:1.6rem"]
   [".jour-zip p" "margin-top:.9rem;max-width:40rem;color:var(--gris)"]
   [".jour-partie" "padding:2.4rem 0 0;overflow:visible"]
