@@ -15,7 +15,7 @@ async function preparer(bouton) {
     fichiers = await Promise.all(bouton.dataset.images.split(" ").map(async (adresse) => {
       const reponse = await fetch(adresse);
       if (!reponse.ok) throw new Error(adresse);
-      return image(await reponse.blob(), `arteon-${adresse.split("/").pop()}`);
+      return image(await reponse.blob(), `arteon-${adresse.match(/[^/]+$/)[0]}`);
     }));
     dire("pret");
   } catch {
