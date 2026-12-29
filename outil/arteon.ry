@@ -60,14 +60,11 @@ fn tirer(o)
   legendes = oeuvres.langues |> map(fn(l) = [l legende.publication(choix l)]) |> from_entries
   histoire = if len(choix) == 7 then "{nom}/story.jpg" else ""
   if histoire != "" then cartes.story(choix |> map(fn(x) = {source: "{arteon}/{x.image}" artiste: x.fr.artiste}) "{publications}/{histoire}")?
-  archive = "{nom}/arteon-{slice(nom 0 10)}.zip"
-  _archiver("{publications}/{archive}" [..(fiches |> map(fn(f) = f.image)) ..(if histoire == "" then [] else [histoire])] |> map(fn(i) = "{publications}/{i}"))?
   _ecrire_json("{publications}/tirage.json" {
     date: nom
     oeuvres: fiches
     legendes: legendes
     story: histoire
-    archive: archive
   })?
   _retenir(publications nom fiches)?
   Ok(_resume(fiches legendes.fr))
@@ -77,9 +74,6 @@ fn _resume(fiches texte) = do
   liste = enumerate(fiches) |> map(fn([i f]) = "{i + 1}. **{f.titre}**, {f.artiste} · `{f.id}`") |> join("\n")
   "## 🎲 {len(fiches)} œuvres tirées\n\n{liste}\n\n### La légende\n\n```text\n{texte}\n```\n"
 end
-
-## Toutes les images dans un seul fichier, à télécharger d'un coup.
-fn _archiver(sortie images) = run(["zip" "-q" "-j" "-0" sortie ..images])
 
 ## Note les œuvres proposées, pour ne pas les reprendre avant que toutes soient passées.
 fn _retenir(publications date fiches)

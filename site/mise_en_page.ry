@@ -141,7 +141,7 @@ fn _pied(lang actuel) = do
   ])
 end
 
-## Une page entière. `infos` : `{titre description statut json_ld}`.
+## Une page entière. `infos` : `{titre description statut json_ld}`, et `js` pour ses scripts.
 fn document(lang actuel infos contenu) = page({
   lang: lang
   title: infos.titre
@@ -162,6 +162,7 @@ fn document(lang actuel infos contenu) = page({
     "x-default": commun.site_url + actuel
   }
   css: ["/site.css"]
+  js: unwrap_or(get(infos "js") [])
   preload: ["/static/polices/inter.woff2"]
   base_css: false
 } [

@@ -55,6 +55,12 @@ test "la page du jour dit quoi faire avant même que la série soit lue"
   end
 end
 
+test "le script de partage n'est que sur la page du jour"
+  assert_eq(client.get("/static/partage.js").status 200)
+  assert(contains(client.get("/today").body "/static/partage.js") "la page du jour")
+  assert(not contains(client.get("/").body "/static/partage.js") "l'accueil")
+end
+
 test "une page absente est dite dans la langue de son adresse"
   for [chemin titre] in [["/absente" "Ce cadre est vide"] ["/en/missing" "This frame is empty"] ["/es/perdida" "Este marco está vacío"]] do
     reponse = client.get(chemin)

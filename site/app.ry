@@ -73,7 +73,7 @@ app("ARTEON 7")
     .._application("fr")
     offline: "/offline"
     precache: [
-      "/site.css" "/static/polices/inter.woff2" "/static/img/logo.webp" "/static/img/icone.svg"
+      "/site.css" "/static/polices/inter.woff2" "/static/img/logo.webp" "/static/img/icone.svg" "/static/partage.js"
       ..(commun.langues |> flat_map(fn([lang _]) = chemins |> map(fn([chemin _]) = commun.lien(lang chemin))))
       ..(commun.oeuvres |> map(commun.image))
     ]

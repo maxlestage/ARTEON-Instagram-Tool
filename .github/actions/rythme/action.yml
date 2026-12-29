@@ -1,8 +1,8 @@
 name: Rythme et Facile
-description: Installe Rythme et Facile, et ImageMagick et zip si on le demande.
+description: Installe Rythme et Facile, et ImageMagick si on le demande.
 inputs:
   images:
-    description: Installer ImageMagick et zip, qui préparent les images.
+    description: Installer ImageMagick, qui dessine les publications.
     default: "false"
 runs:
   using: composite
@@ -16,4 +16,4 @@ runs:
       shell: bash
       run: |
         sudo apt-get update -qq
-        sudo apt-get install -y -qq --no-install-recommends imagemagick zip unzip > /dev/null
+        sudo apt-get install -y -qq --no-install-recommends imagemagick > /dev/null

@@ -178,7 +178,7 @@ fn _telephone(t lang) = do
         t("Pas d'ordinateur, pas de serveur à louer, pas d'application à télécharger." "No computer, no server to rent, no app to download." "Sin ordenador, sin servidor que alquilar, sin aplicación que descargar."))
       ol({class: "gestes"} [
         geste(t("Ouvrez « Du jour »" "Open “Today”" "Abra «Hoy»") t("Le bouton 7, en bas de l'écran. La série est prête chaque matin." "The 7 button, at the bottom of the screen. The series is ready every morning." "El botón 7, en la parte inferior de la pantalla. La serie está lista cada mañana."))
-        geste(t("Enregistrez les images" "Save the images" "Guarde las imágenes") t("Appuyez longuement sur chacune, puis « Enregistrer dans Photos »." "Press and hold each one, then “Save to Photos”." "Mantenga pulsada cada una y toque «Guardar en Fotos»."))
+        geste(t("Enregistrez les images" "Save the images" "Guarde las imágenes") t("Un seul bouton envoie les sept images et la story dans Photos." "A single button sends the seven images and the story to Photos." "Un solo botón envía las siete imágenes y la historia a Fotos."))
         geste(t("Copiez la légende" "Copy the caption" "Copie la leyenda") t("Elle se sélectionne en entier, d'un seul geste." "It is selected as a whole, in one gesture." "Se selecciona entera, con un solo gesto."))
         geste(t("Publiez dans Instagram" "Post in Instagram" "Publique en Instagram") t("Les sept images ensemble font un carrousel. Ajoutez la story, et c'est fini." "The seven images together make a carousel. Add the story, and you are done." "Las siete imágenes juntas forman un carrusel. Añada la historia y listo."))
       ])

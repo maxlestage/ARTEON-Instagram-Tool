@@ -50,8 +50,13 @@ base = [
 # La page « Du jour » : la série à enregistrer, à copier et à publier.
 jour = [
   [".jour-date" "font-weight:650;color:var(--bleu)"]
-  [".jour-zip" "margin-top:1.6rem"]
-  [".jour-zip p" "margin-top:.9rem;max-width:40rem;color:var(--gris)"]
+  [".jour-partage" "display:none;margin-top:1.3rem"]
+  ["[data-partage] .jour-partage" "display:block"]
+  [".jour-partage p" "margin-top:.9rem;max-width:40rem"]
+  [".jour-partage .si-pret,.jour-partage .si-attente,.jour-partage .si-echec" "display:none"]
+  ["[data-partage=pret] .jour-partage .si-pret,[data-partage=attente] .jour-partage .si-attente,[data-partage=echec] .jour-partage .si-echec" "display:block"]
+  ["[data-partage=attente] #partager" "opacity:.6"]
+  ["[data-partage=echec] #partager" "display:none"]
   [".jour-partie" "padding:2.4rem 0 0;overflow:visible"]
   [".jour-partie h2" "display:flex;align-items:center;gap:.8rem;font-size:clamp(1.45rem,6.4vw,2rem)"]
   [".jour-partie>p" "margin:.7rem 0 1.3rem;max-width:40rem;color:var(--gris)"]

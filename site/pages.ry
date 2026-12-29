@@ -17,7 +17,7 @@ fn du_jour(lang) = do
   t = commun.parle(lang)
   titre = t("La publication du jour" "Today's post" "La publicación del día")
   description = t("Sept images, une légende et une story, prêtes chaque matin." "Seven images, a caption and a story, ready every morning." "Siete imágenes, una leyenda y una historia, listas cada mañana.")
-  mise_en_page.document(lang "/today" {titre: "{titre} · ARTEON 7" description: description statut: 200 json_ld: ()} [
+  mise_en_page.document(lang "/today" {titre: "{titre} · ARTEON 7" description: description statut: 200 json_ld: () js: ["/static/partage.js"]} [
     section([div({class: "large"} [
       div({class: "intro"} [h1([titre]) p([description])])
       island(jour.component {
@@ -28,14 +28,16 @@ fn du_jour(lang) = do
           attente: t("La série arrive…" "The series is on its way…" "La serie está llegando…")
           absente: t("La série n'est pas accessible. Vérifiez le réseau, puis réessayez." "The series cannot be reached. Check your network, then try again." "No se puede acceder a la serie. Compruebe la red y vuelva a intentarlo.")
           relire: t("Réessayer" "Try again" "Reintentar")
-          zip: t("Tout télécharger (zip)" "Download everything (zip)" "Descargar todo (zip)")
-          zip_aide: t("Les sept images et la story. Sur iPhone : ouvrez Fichiers, Téléchargements, touchez le zip, ouvrez le dossier créé, puis ⋯, Sélectionner, Tout sélectionner, Partager, « Enregistrer les images »." "The seven images and the story. On iPhone: open Files, Downloads, tap the zip, open the folder it creates, then ⋯, Select, Select All, Share, “Save Images”." "Las siete imágenes y la historia. En iPhone: abra Archivos, Descargas, toque el zip, abra la carpeta creada y luego ⋯, Seleccionar, Seleccionar todo, Compartir, «Guardar imágenes».")
+          partager: t("Tout enregistrer dans Photos" "Save everything to Photos" "Guardar todo en Fotos")
+          preparation: t("Préparation des images…" "Preparing the images…" "Preparando las imágenes…")
+          partager_aide: t("Touchez le bouton, puis « Enregistrer 8 images » : les sept images et la story arrivent dans Photos." "Tap the button, then “Save 8 Images”: the seven images and the story go to Photos." "Toque el botón y luego «Guardar 8 imágenes»: las siete imágenes y la historia llegan a Fotos.")
+          partager_echec: t("Le partage n'a pas marché. Enregistrez les images une par une, ci-dessous." "Sharing did not work. Save the images one by one, below." "No se pudo compartir. Guarde las imágenes una por una, a continuación.")
           images: t("Enregistrez les sept images" "Save the seven images" "Guarde las siete imágenes")
-          images_aide: t("Avec le zip, c'est déjà fait. Sinon, dans l'ordre, appuyez longuement sur chacune, puis « Enregistrer dans Photos ». Dans Instagram, choisissez-les ensemble pour en faire un carrousel." "With the zip, this is already done. Otherwise, in order, press and hold each one, then “Save to Photos”. In Instagram, select them together to make a carousel." "Con el zip, ya está hecho. Si no, en orden, mantenga pulsada cada una y toque «Guardar en Fotos». En Instagram, selecciónelas juntas para hacer un carrusel.")
+          images_aide: t("Une par une : appuyez longuement sur une image, puis « Enregistrer dans Photos »." "One by one: press and hold an image, then “Save to Photos”." "Una por una: mantenga pulsada una imagen y toque «Guardar en Fotos».")
           legende: t("Copiez la légende" "Copy the caption" "Copie la leyenda")
           legende_aide: t("Appuyez longuement sur le texte : il se sélectionne en entier. Touchez « Copier »." "Press and hold the text: it is selected as a whole. Tap “Copy”." "Mantenga pulsado el texto: se selecciona entero. Toque «Copiar».")
           story: t("Ajoutez la story" "Add the story" "Añada la historia")
-          story_aide: t("Enregistrez cette image de la même façon, puis publiez-la en story." "Save this image the same way, then post it as a story." "Guarde esta imagen del mismo modo y publíquela como historia.")
+          story_aide: t("Le bouton l'a déjà enregistrée : c'est la plus haute des images. Sinon, appuyez longuement dessus. Publiez-la en story." "The button has already saved it: it is the tallest image. Otherwise, press and hold it. Post it as a story." "El botón ya la ha guardado: es la imagen más alta. Si no, manténgala pulsada. Publíquela como historia.")
           story_alt: t("La story du jour, avec les sept œuvres" "The story of the day, with the seven works" "La historia del día, con las siete obras")
         }
       })

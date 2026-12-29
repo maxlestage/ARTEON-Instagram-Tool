@@ -8,15 +8,15 @@
 
 L'outil tire sept œuvres de sept artistes différents dans [ARTEON](https://github.com/maxlestage/ARTEON), dessine leurs images sur le modèle de la première publication du compte, écrit la légende en trois langues, et réunit les sept œuvres dans une story. Une œuvre déjà proposée ne revient qu'une fois toutes les autres passées. Il n'a aucun accès à Instagram.
 
-L'outil et le site sont écrits en [Rythme](https://github.com/maxlestage/Rythme) ; le site utilise [Facile](https://github.com/maxlestage/Facile), feuille de style comprise.
+L'outil et le site sont écrits en [Rythme](https://github.com/maxlestage/Rythme) ; le site utilise [Facile](https://github.com/maxlestage/Facile), feuille de style comprise. Seule exception : `site/public/partage.js`, qui ouvre la feuille de partage du téléphone.
 
 ## Publier, depuis un téléphone
 
 1. Ouvrir [la série du jour](https://maxlestage.github.io/ARTEON-Instagram-Tool/today).
-2. Toucher **Tout télécharger (zip)** : les sept images et la story. Sur iPhone, ouvrir Fichiers, Téléchargements, toucher le zip, puis dans le dossier créé : **⋯**, **Sélectionner**, **Tout sélectionner**, **Partager**, **Enregistrer les images**. Ou bien appuyer longuement sur chaque image, puis **Enregistrer dans Photos**.
+2. Toucher **Tout enregistrer dans Photos**, puis **Enregistrer 8 images** : les sept images et la story arrivent dans Photos. Ou bien appuyer longuement sur chaque image, puis **Enregistrer dans Photos**.
 3. Appuyer longuement sur la légende : elle se sélectionne en entier. Toucher **Copier**.
 4. Dans Instagram, créer une publication, choisir les sept images ensemble, coller la légende.
-5. Publier la dernière image, `story`, en story.
+5. Publier la plus haute des images, la story, en story.
 
 La série est préparée chaque jour à 8 h 17 à Paris (9 h 17 en été). GitHub peut avoir du retard.
 

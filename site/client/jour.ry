@@ -17,32 +17,34 @@ fn _date(date) = do
   "{jour}/{mois}/{annee}"
 end
 
-fn _partie(n titre aide contenu) = section({class: "jour-partie"} [
+fn _partie(n titre avant aide contenu) = section({class: "jour-partie"} [
   h2([span({class: "jour-rang" "aria-hidden": "true"} "{n}") titre])
+  avant
   p([aide])
   contenu
 ])
 
-## Le fichier zip, et comment ranger ses images dans Photos.
-fn _archive(etat tirage) = match get(tirage "archive")
-  Some(archive) -> div({class: "jour-zip"} [
-    a({class: "bouton plein" href: "{etat.adresse}/{archive}" download: true} [etat.textes.zip])
-    p([etat.textes.zip_aide])
+## Le bouton qui envoie toutes les images dans Photos : public/partage.js le montre et le lance,
+## là où le téléphone sait partager des images.
+fn _partager(t adresse images) = div({class: "jour-partage"} [
+  button({type: "button" id: "partager" class: "bouton plein" "data-images": images |> map(fn(i) = "{adresse}/{i}") |> join(" ")} [
+    span({class: "si-pret"} [t.partager])
+    span({class: "si-attente"} [t.preparation])
   ])
-  None -> ()
-end
+  p({class: "si-pret"} [t.partager_aide])
+  p({class: "si-echec" role: "status"} [t.partager_echec])
+])
 
 fn _serie(etat tirage) = do
   t = etat.textes
   div({class: "jour-serie"} [
     p({class: "jour-date"} ["{t.prete} {_date(tirage.date)}"])
-    _archive(etat tirage)
-    _partie(1 t.images t.images_aide ol({class: "jour-images"} (tirage.oeuvres |> enumerate |> map(fn([i o]) = li({style: {"--i": i}} [
+    _partie(1 t.images _partager(t etat.adresse [..(tirage.oeuvres |> map(fn(o) = o.image)) ..(if tirage.story == "" then [] else [tirage.story])]) t.images_aide ol({class: "jour-images"} (tirage.oeuvres |> enumerate |> map(fn([i o]) = li({style: {"--i": i}} [
       img({src: "{etat.adresse}/{o.image}" alt: "{o.titre}, {o.artiste}" width: 1080 height: 1350})
       span({class: "numero" "aria-hidden": "true"} "{i + 1}")
     ])))))
-    _partie(2 t.legende t.legende_aide div({class: "jour-legende"} [tirage.legendes[etat.langue]]))
-    if tirage.story == "" then () else _partie(3 t.story t.story_aide img({class: "jour-story" src: "{etat.adresse}/{tirage.story}" alt: t.story_alt width: 1080 height: 1920}))
+    _partie(2 t.legende () t.legende_aide div({class: "jour-legende"} [tirage.legendes[etat.langue]]))
+    if tirage.story == "" then () else _partie(3 t.story () t.story_aide img({class: "jour-story" src: "{etat.adresse}/{tirage.story}" alt: t.story_alt width: 1080 height: 1920}))
   ])
 end
 
