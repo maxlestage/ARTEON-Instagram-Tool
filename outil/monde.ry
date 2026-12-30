@@ -1,0 +1,532 @@
+# Les œuvres du monde : les mêmes que sur le site et dans l'application ARTEON.
+#
+# outils/monde/moisson.json, dans le dépôt ARTEON, décrit chaque musée ; leurs listes, refaites
+# par GitHub, sont dans sa branche « listes ». Les règles sont celles du site
+# (public/direct/listes.js) : une œuvre d'avant 1931, d'un artiste mort en 1955 ou avant.
+# Les textes viennent de Wikidata (CC0), en français, en anglais et en espagnol.
+
+use mots
+
+agent = "museum-carousel/1.0 (daily selection of seven artworks)"
+derniere_annee = 1930
+derniere_mort = 1955
+rangs = {fr: 0 en: 1 es: 2}
+
+## Télécharge une adresse dans un fichier. Trois essais, sans s'acharner.
+fn _telecharger(adresse fichier) = run([
+  "curl" "-fsSL" "--proto-redir" "=https" "-A" agent "--connect-timeout" "10" "--max-time" "60" "--max-filesize" "60000000"
+  "--retry" "2" "--retry-delay" "3" "--retry-max-time" "20" "-o" fichier "--" adresse
+] {seconds: 200})
+
+fn _texte(adresse) = do
+  dossier = temp_folder()?
+  recu = _telecharger(adresse "{dossier}/lu") |> and_then(fn(_) = read_file("{dossier}/lu"))
+  _ = run(["rm" "-rf" dossier])
+  recu
+end
+
+fn _lire(adresse) = and_then(_texte(adresse) parse_json)
+
+# ─── Une fiche ───────────────────────────────────────────────────────────
+
+fn _dans(v cle) = match v
+  None -> None
+  Some(x) if type_of(x) == "List" -> match parse_int(cle)
+    Ok(i) if i < len(x) -> Some(x[i])
+    _ -> None
+  end
+  Some(x) if contains(["Record" "Dict"] type_of(x)) -> get(x cle)
+  _ -> None
+end
+
+fn _ecrit(v) = match v
+  Some(x) if type_of(x) == "Text" -> x
+  Some(x) if contains(["Int" "Float" "Bool"] type_of(x)) -> text(x)
+  _ -> ""
+end
+
+## « a.0.b » ; « a|b », b si a est vide ; « a+b », les deux.
+fn valeur(fiche champ)
+  for choix in split(champ "|") do
+    lu = split(choix "+")
+      |> map(fn(c) = _ecrit(fold(split(c ".") Some(fiche) _dans)))
+      |> filter(fn(t) = t != "")
+      |> join(" ")
+    if lu != "" then return lu
+  end
+  ""
+end
+
+fn _annees(t) = find_all(t "\\d+") |> filter(fn(a) = len(a) == 4) |> map(fn(a) = unwrap(parse_int(a))) |> filter(fn(a) = a >= 1000 and a <= 2100)
+
+## Une année : un nombre (négatif avant notre ère), une date, ou ce que dit le cartel.
+fn annee(t)
+  if t == "" then return None
+  if matches(t "-?\\d+") then
+    n = unwrap(parse_int(t))
+    return if n != 0 and n < 2100 then Some(n) else None
+  end
+  vues = _annees(t)
+  if not is_empty(vues) then return Some(vues[0])
+  avant = captures(t "(?i)(\\d\{1,5\})\\s*(?:B\\.?\\s?C|av\\.)")
+  if is_some(avant) then return Some(-unwrap(parse_int(unwrap(avant)[1])))
+  siecle = captures(t "(?i)(\\d\{1,2\})(?:st|nd|rd|th|e|ᵉ)\\s+(?:century|siècle)")
+  if is_some(siecle) then return Some((unwrap(parse_int(unwrap(siecle)[1])) - 1) * 100 + 1)
+  None
+end
+
+fn _vie(t) = do
+  a = _annees(t)
+  if len(a) == 1 then (if is_some(find_first(t "born|[–-]\\s*$")) then [Some(a[0]) None] else [None Some(a[0])])
+  else if is_empty(a) then [None None]
+  else [Some(a[0]) Some(a[1])]
+end
+
+## Libre en Europe comme aux États-Unis.
+fn _libre(date fin mort ne)
+  if any(_annees(date) fn(a) = a > derniere_annee) or unwrap_or(fin 0) > derniere_annee then return false
+  match mort
+    Some(m) -> m <= derniere_mort
+    None -> unwrap_or(ne 0) <= 1890
+  end
+end
+
+signes = [["&amp;" "&"] ["&quot;" "\""] ["&#39;" "'"] ["&apos;" "'"] ["&nbsp;" " "] ["&lt;" "<"] ["&gt;" ">"]]
+
+fn _sans_balises(t) = if not contains(t "<") and not contains(t "&") then t else do
+  nu = replace_all(t "(?i)</?[a-z][^>]*>" "")
+  trim(replace_all(fold(signes nu fn(s [de vers]) = replace(s de vers)) "\\s+" " "))
+end
+
+fn _net(t) = if is_some(find_first(t "\\S\{2,\}\\.$")) and len(unwrap(last(split(t " ")))) > 2 then slice(t 0 len(t) - 1) else t
+
+## « Goya, Francisco, 1746-1828. » devient « Francisco Goya ».
+fn _ordonner(nom) = do
+  garde = split(nom ", ") |> take_while(fn(p) = is_none(find_first(p "\\d")))
+  if is_empty(garde) or garde[0] == "" then nom
+  else if len(garde) == 1 then _net(garde[0])
+  else join([_net(garde[1]) garde[0] ..(drop(garde 2) |> map(_net))] " ")
+end
+
+fn _remplir(modele v) = replace_all(modele "\\\{\\w+\\\}" fn(trou) = unwrap_or(get(v slice(trou 1 len(trou) - 1)) trou))
+
+fn _echanger(adresse textes) = chunks(textes 2) |> filter(fn(p) = len(p) == 2) |> fold(adresse fn(a [de vers]) = replace(a de vers))
+
+fn _modele(m nom v) = match get(m nom)
+  Some(modele) if modele != "" -> _echanger(_remplir(modele v) unwrap_or(get(m nom + "_remplace") []))
+  _ -> ""
+end
+
+## L'œuvre d'une fiche de la liste du musée `m` ; None si elle n'est pas libre, sans image, ou
+## si son artiste n'est pas connu.
+fn oeuvre(fiche m)
+  v = entries(m.champs) |> map(fn([nom champ]) = [nom valeur(fiche champ)]) |> from_entries
+  lu = fn(nom) = unwrap_or(get(v nom) "")
+  if lu("id") == "" or any(unwrap_or(get(m "exige") []) fn(c) = lu(c) == "" or lu(c) == "false") then return None
+  if any(entries(unwrap_or(get(m "egal") from_entries([]))) fn([c attendu]) = lu(c) != attendu) then return None
+
+  artiste = _sans_balises(lu("artiste"))
+  jusqua = unwrap_or(get(m "artiste_jusqua") "")
+  if jusqua != "" then artiste = split(artiste jusqua)[0]
+  # « kunstner: Nom » : le rôle ne fait pas partie du nom.
+  role = captures(artiste "^\\w+(?: \\w+)?: (.+)$")
+  if is_some(role) then artiste = unwrap(role)[1]
+  if unwrap_or(get(m "artiste_inverse") false) then artiste = _ordonner(artiste)
+  if artiste == "" or is_some(find_first(artiste "(?i)" + mots.incertain)) then return None
+
+  [ne mort] = [annee(lu("ne")) annee(lu("mort"))]
+  if is_none(ne) and is_none(mort) and lu("vie") != "" then [ne mort] = _vie(lu("vie"))
+  debut = match annee(lu("annee"))
+    None -> annee(lu("date"))
+    connue -> connue
+  end
+  fin = match annee(lu("fin"))
+    None -> debut
+    connue -> connue
+  end
+  if not _libre(lu("date") fin mort ne) then return None
+  Some({
+    id: lu("id")
+    titre: trim(slice(_sans_balises(lu("titre")) 0 200))
+    artiste: trim(artiste)
+    date: lu("date")
+    debut: debut
+    fin: fin
+    ne: ne
+    mort: mort
+    technique: lu("technique")
+    type: lu("type")
+    vignette: _modele(m "vignette" v)
+    grande: _modele(m "grande" v)
+  })
+end
+
+## Ce qui se montre sur Instagram : un titre lisible, et des dates qui tiennent ensemble.
+fn montrable(o) = o.titre != "" and matches(o.titre + o.artiste "[ -\u{24f}\u{1e00}-\u{1eff}\u{2010}-\u{2044}\u{2b0}-\u{2ff}]+")
+  and (is_none(o.debut) or is_none(o.mort) or unwrap(o.debut) <= unwrap(o.mort))
+  and (is_none(o.debut) or is_none(o.ne) or unwrap(o.debut) > unwrap(o.ne))
+
+# ─── Wikidata ────────────────────────────────────────────────────────────
+
+base_wikidata = unwrap_or(env("WIKIDATA") "https://www.wikidata.org/wiki/Special:EntityData")
+
+fn _entite(q) = match _lire("{base_wikidata}/{q}.json") |> map(fn(lu) = values(lu.entities))
+  Ok([e ..]) -> Some(e)
+  _ -> None
+end
+
+fn _nom(e genre langue) = do
+  noms = unwrap_or(get(e genre) from_entries([]))
+  dit = fn(l) = _ecrit(_dans(get(noms l) "value"))
+  if dit(langue) != "" then dit(langue) else dit("mul")
+end
+
+fn _affirme(e propriete) = _liste(_dans(get(e "claims") propriete))
+  |> filter(fn(c) = c.rank != "deprecated")
+  |> filter_map(fn(c) = _dans(_dans(get(c.mainsnak "datavalue") "value") "id"))
+
+fn _liste(v) = match v
+  Some(x) if type_of(x) == "List" -> x
+  _ -> []
+end
+
+fn _mesure(e propriete) = match _liste(_dans(get(e "claims") propriete))
+  [c ..] -> do
+    v = _dans(get(c.mainsnak "datavalue") "value")
+    facteur = match last(split(_ecrit(_dans(v "unit")) "/"))
+      Some("Q174728") -> 1
+      Some("Q11573") -> 100
+      Some("Q174789") -> 0.1
+      _ -> 0
+    end
+    round(unwrap_or(parse_float(remove_prefix(_ecrit(_dans(v "amount")) "+")) 0) * facteur)
+  end
+  [] -> 0
+end
+
+## Les noms de quelques éléments, dans une langue ; un élément sans nom est passé.
+fn _noms(entites langue) = entites |> map(fn(e) = _nom(e "labels" langue)) |> filter(fn(n) = n != "" and not contains(mots.tus lower(n))) |> unique
+
+fn _savoir(o m)
+  if not contains(unwrap_or(get(m "lien") "") "wikidata.org") then return None
+  match _entite(o.id)
+    None -> None
+    Some(e) -> do
+      artiste = match _affirme(e "P170")
+        [a ..] -> _entite(a)
+        _ -> None
+      end
+      mouvements = match [_affirme(e "P135") artiste]
+        [[] Some(a)] -> _affirme(a "P135")
+        [siens _] -> siens
+      end
+      prendre = fn(ids n) = take(ids n) |> filter_map(_entite)
+      Some({
+        oeuvre: e
+        artiste: artiste
+        sujets: prendre(_affirme(e "P180") 4)
+        genres: prendre(_affirme(e "P136") 1)
+        mouvements: prendre(mouvements 2)
+        hauteur: _mesure(e "P2048")
+        largeur: _mesure(e "P2049")
+      })
+    end
+  end
+end
+
+# ─── La description ──────────────────────────────────────────────────────
+
+romains = [[10 "X"] [9 "IX"] [5 "V"] [4 "IV"] [1 "I"]]
+
+fn _romain(n) = if n <= 0 then "" else do
+  [v signe] = unwrap(find(romains fn([v _]) = v <= n))
+  signe + _romain(n - v)
+end
+
+## L'année comme on l'écrit : « 1642 », « vers 1907 », « 1850–1857 », « XVIIᵉ siècle ».
+fn dater(o langue)
+  p = mots.phrases[langue]
+  if is_none(o.debut) then return ""
+  debut = unwrap(o.debut)
+  fin = unwrap_or(o.fin debut)
+  if debut < 0 then return "{-debut}{p.avant}"
+  # Un cartel qui ne dit que le siècle.
+  if o.date != "" and is_empty(_annees(o.date)) and not matches(o.date "-?\\d+") then
+    n = (debut - 1) // 100 + 1
+    return match langue
+      "fr" -> "{_romain(n)}{if n == 1 then "ᵉʳ" else "ᵉ"} siècle"
+      "es" -> "siglo {_romain(n)}"
+      _ -> "{n}{if n % 10 == 1 and n != 11 then "st" else if n % 10 == 2 and n != 12 then "nd" else if n % 10 == 3 and n != 13 then "rd" else "th"} century"
+    end
+  end
+  if is_some(find_first(o.date "(?i)\\b(?:c|ca|circa|about|ca\\.|vers|um|omkring)\\b")) then return "{p.vers}{debut}"
+  if fin > debut then "{debut}–{fin}" else text(debut)
+end
+
+fn _technique(o langue) = do
+  dit = lower("{o.technique} | {o.type}")
+  match find(mots.techniques fn([motif _]) = is_some(find_first(dit "\\b(?:{motif})\\b")))
+    Some(t) -> t[1][rangs[langue]]
+    None -> ""
+  end
+end
+
+fn _phrase(debut suite) = if suite == "" then "" else debut + suite + "."
+
+fn _majuscule(t) = upper(slice(t 0 1)) + slice(t 1 len(t))
+
+## Ce que l'on sait de l'œuvre, en phrases courtes. Rien n'est inventé : chaque phrase vient du
+## musée ou de Wikidata.
+fn _phrases(o su langue) = do
+  p = mots.phrases[langue]
+  vie = match [o.ne o.mort]
+    [Some(n) Some(m)] -> "{n}–{m}"
+    _ -> ""
+  end
+  [mesures sujet genre mouvement bio] = match su
+    None -> ["" "" "" "" ""]
+    Some(s) -> [
+      if s.hauteur > 0 and s.largeur > 0 then "{s.hauteur} × {s.largeur} cm" else ""
+      join(_noms(s.sujets langue) ", ")
+      join(_noms(s.genres langue) ", ")
+      join(_noms(s.mouvements langue) ", ")
+      match s.artiste
+        Some(a) -> _nom(a "descriptions" langue)
+        None -> ""
+      end
+    ]
+  end
+  complet = if bio == "" then vie else if vie == "" or is_some(find_first(bio "\\d")) then bio else "{bio} ({vie})"
+  [
+    _phrase("" [_technique(o langue) mesures] |> filter(fn(t) = t != "") |> join(", "))
+    _phrase(p.sujet sujet)
+    _phrase(p.genre genre)
+    _phrase(p.mouvement mouvement)
+    _phrase(p.artiste complet)
+  ] |> filter(fn(t) = t != "")
+end
+
+fn _collection(m langue) = do
+  [ville pays] = match split(m.ville ", ")
+    [v ..reste] if not is_empty(reste) -> [v unwrap(last(reste))]
+    _ -> ["" m.ville]
+  end
+  lieu = if langue == "fr" then ville else match get(mots.pays pays)
+    Some(noms) -> noms[rangs[langue] - 1]
+    None -> pays
+  end
+  if lieu == "" or contains(lower(m.nom) lower(lieu)) then m.nom else "{m.nom}, {lieu}"
+end
+
+fn _traduire(o m su langue) = do
+  nom = fn(e defaut) = match e
+    Some(x) if _nom(x "labels" langue) != "" -> _nom(x "labels" langue)
+    _ -> defaut
+  end
+  {
+    titre: _majuscule(nom(su |> map(fn(s) = s.oeuvre) o.titre))
+    artiste: nom(su |> and_then(fn(s) = s.artiste) o.artiste)
+    annee: dater(o langue)
+    description: join([.._phrases(o su langue) _phrase("" _collection(m langue))] " ")
+    note: ""
+    technique: _technique(o langue)
+    collection: _collection(m langue)
+    mouvement: ""
+  }
+end
+
+# ─── L'image ─────────────────────────────────────────────────────────────
+
+## L'adresse de la grande image : celle de la liste, sinon celle que donne le musée.
+fn _adresse(o m)
+  if o.grande != "" then return o.grande
+  match get(m "fiche")
+    None -> o.vignette
+    Some(f) -> match _lire(replace(f.adresse "\{id\}" url_encode(o.id)))
+      Err(_) -> o.vignette
+      Ok(lue) -> do
+        racine = unwrap_or(get(f "racine") "")
+        fiche = if racine == "" then Some(lue) else fold(split(racine ".") Some(lue) _dans)
+        v = match fiche
+          Some(x) -> entries(f.champs) |> map(fn([nom champ]) = [nom valeur(x champ)]) |> filter(fn([_ t]) = t != "") |> from_entries
+          None -> from_entries([])
+        end
+        grande = _remplir(f.grande v)
+        if contains(grande "\{") or grande == "" then o.vignette else grande
+      end
+    end
+  end
+end
+
+formats = {"image/jpeg": "jpeg" "image/png": "png" "image/webp": "webp" "image/tiff": "tiff" "image/gif": "gif"}
+
+## Télécharge l'image, et la refait en JPEG. Refusée si elle est trop petite, ou trop étirée.
+fn _image(adresse sortie)
+  brut = sortie + ".brut"
+  _telecharger(adresse brut)?
+  sorte = trim(run(["file" "-b" "--mime-type" brut])?)
+  format = ok_or(get(formats sorte) "ce n'est pas une image : {sorte}")?
+  commande = if is_ok(run(["magick" "-version"])) then "magick" else "convert"
+  run([commande "{format}:{brut}[0]" "-auto-orient" "-colorspace" "sRGB" "-resize" "2400x2400>" "-background" "white" "-flatten" "-quality" "95" "jpeg:{sortie}"] {seconds: 90})?
+  [l h] = split(trim(run([commande sortie "-format" "%w %h" "info:"])?) " ") |> map(fn(t) = unwrap(parse_int(t)))
+  _ = run(["rm" "-f" brut])
+  if max(l h) < 800 then return Err("image trop petite : {l} × {h}")
+  if max(l h) > 3 * min(l h) then return Err("image trop étirée : {l} × {h}")
+  Ok(sortie)
+end
+
+## Qui a pris la photographie, d'après la page du fichier sur Wikimedia Commons. Celle d'une
+## œuvre plate est libre comme elle ; celle d'une sculpture se cite, si sa licence le demande.
+fn crediter(page plat)
+  rien = {credit: "" licence: "" source: ""}
+  # Les classes y sont écrites « licensetpl&#95;short ».
+  lisible = replace(page "&#95;" "_")
+  licences = captures_all(lisible "licensetpl_short\"[^>]*>([^<]*)") |> map(fn(c) = trim(c[1])) |> unique
+  libres = licences |> filter(fn(l) = matches(l "(?i)(?:public domain|pd|pdm|cc0).*"))
+  citees = licences |> filter(fn(l) = starts_with(l "CC BY"))
+  if is_empty(citees) or (plat and not is_empty(libres)) then
+    return if plat or not is_empty(libres) then Ok(rien) else Err("photographie sans licence connue")
+  end
+  auteurs = captures_all(replace(lisible "\n" " ") "Author</td>\\s*<td[^>]*>(.*?)</td>") |> map(fn(c) = _sans_balises(c[1])) |> filter(fn(a) = a != "")
+  match last(auteurs)
+    Some(auteur) -> Ok({credit: slice(auteur 0 60) licence: citees[0] source: "Wikimedia Commons"})
+    None -> Err("photographie sans auteur connu")
+  end
+end
+
+fn _credit(o m adresse)
+  fichier = captures(adresse "/Special:FilePath/([^?]+)")
+  if is_none(fichier) or contains(m.licence "CC0") then return Ok({credit: "" licence: "" source: ""})
+  page = _texte("https://commons.wikimedia.org/wiki/File:{unwrap(fichier)[1]}")?
+  crediter(page is_some(find_first(lower("{o.type} {o.technique}") "\\b(?:{mots.plat})")))
+end
+
+# ─── Le tirage ───────────────────────────────────────────────────────────
+
+fn plan(arteon)
+  if not file_exists("{arteon}/outils/monde/moisson.json") then return Err("les musées du monde sont introuvables dans « {arteon} »")
+  lu = and_then(read_file("{arteon}/outils/monde/moisson.json") parse_json)?
+  Ok(lu.musees |> filter(fn(m) = len(m.lots) == 1))
+end
+
+## Le nombre d'œuvres de chaque musée, d'après les listes elles-mêmes.
+fn etats(musees) = musees
+  |> map(fn(m) = m.etat)
+  |> unique
+  |> filter_map(fn(adresse) = match _lire(adresse)
+    Ok(lu) -> Some(lu)
+    Err(_) -> None
+  end)
+  |> flat_map(entries)
+  |> filter_map(fn([cle e]) = match get(e "oeuvres")
+    Some(n) if n > 0 -> Some([cle n])
+    _ -> None
+  end)
+  |> from_entries
+
+fn _morceau(m k) = do
+  lu = _lire(replace(m.lots[0] "\{offset\}" text(k * m.par_page)))?
+  nom = unwrap_or(get(m "liste") "")
+  Ok(if nom == "" then lu else unwrap_or(get(lu nom) []))
+end
+
+fn _morceaux(m n) = if contains(m.lots[0] "\{offset\}") then (n + m.par_page - 1) // m.par_page else 1
+
+## L'œuvre prête à dessiner, comme celles des expositions, avec son image dans `dossier`.
+fn preparer(o m dossier)
+  adresse = _adresse(o m)
+  if adresse == "" then return Err("sans image")
+  photo = _credit(o m adresse)?
+  fichier = _image(adresse "{dossier}/{m.cle}-{replace_all(o.id "[^A-Za-z0-9]+" "-")}.jpg")?
+  su = _savoir(o m)
+  # Une description, c'est au moins trois choses à dire, l'année comprise.
+  dites = len(_phrases(o su "fr")) + (if is_some(o.debut) then 1 else 0)
+  if dites < 3 then return Err("trop peu à en dire")
+  Ok({
+    id: "{m.cle}/{o.id}"
+    fichier: fichier
+    credit: photo.credit
+    licence: photo.licence
+    source: photo.source
+    fr: _traduire(o m su "fr")
+    en: _traduire(o m su "en")
+    es: _traduire(o m su "es")
+  })
+end
+
+## Une œuvre au hasard d'un musée, ou None : la liste ne répond pas, ou rien n'a convenu.
+fn _une(m n deja artistes dossier)
+  fiches = unwrap_or(_morceau(m random(0 _morceaux(m n) - 1)) [])
+  essais = 0
+  for fiche in shuffle(fiches) |> take(400) do
+    if essais >= 4 then break
+    match oeuvre(fiche m)
+      Some(o) if montrable(o) and not contains(deja "{m.cle}/{o.id}") and not contains(artistes lower(o.artiste)) -> do
+        essais += 1
+        match preparer(o m dossier)
+          Ok(prete) if not contains(artistes lower(prete.fr.artiste)) -> return Some(prete)
+          Ok(_) -> ()
+          Err(e) -> print_error("  {m.cle}/{o.id} passée : {slice(e 0 160)}")
+        end
+      end
+      _ -> ()
+    end
+  end
+  None
+end
+
+## Tire `nombre` œuvres, chacune d'un musée et d'un artiste différents. `autres` : une source de
+## plus, les expositions d'ARTEON.
+fn tirer(musees comptes autres deja nombre dossier)
+  prises = []
+  presents = musees |> filter(fn(m) = is_some(get(comptes m.cle)))
+  for source in shuffle([None ..(presents |> map(Some))]) do
+    if len(prises) >= nombre then break
+    artistes = prises |> map(fn(o) = lower(o.fr.artiste))
+    trouvee = match source
+      None -> first(shuffle(autres) |> filter(fn(o) = not contains(deja o.id) and not contains(artistes lower(o.fr.artiste))))
+      Some(m) -> _une(m comptes[m.cle] deja artistes dossier)
+    end
+    match trouvee
+      Some(o) -> prises = push(prises o)
+      None -> ()
+    end
+  end
+  prises
+end
+
+## L'œuvre « musee/numero », cherchée dans toute la liste de son musée.
+fn chercher(musees comptes id dossier)
+  cle = split(id "/")[0]
+  numero = remove_prefix(id cle + "/")
+  m = ok_or(find(musees fn(m) = m.cle == cle) "l'œuvre « {id} » n'est pas dans ARTEON")?
+  for k in 0..(_morceaux(m unwrap_or(get(comptes cle) 0)) - 1) do
+    for fiche in _morceau(m k)? do
+      if valeur(fiche m.champs.id) == numero then
+        return match oeuvre(fiche m)
+          Some(o) -> preparer(o m dossier)
+          None -> Err("l'œuvre « {id} » n'est pas libre de droits, ou son artiste est inconnu")
+        end
+      end
+    end
+  end
+  Err("l'œuvre « {id} » n'est pas dans ARTEON")
+end
+
+# ─── Les chiffres ────────────────────────────────────────────────────────
+
+base_site = unwrap_or(env("ARTEON_SITE") "https://maxlestage.github.io/ARTEON")
+
+## Les chiffres de l'accueil d'ARTEON, par le même calcul que lui (public/direct/accueil.js).
+fn chiffres(comptes)
+  page = _texte("{base_site}/index.html")?
+  connus = _lire("{base_site}/direct/chiffres.json")?
+  lu = fn(motif) = ok_or(captures(page motif) "l'accueil d'ARTEON a changé : {motif}") |> and_then(fn(c) = parse_int(c[1]))
+  Ok({
+    expositions: lu("<strong>(\\d+)</strong><span>expositions")?
+    oeuvres: lu("data-direct=\"oeuvres\" data-valeur=\"(\\d+)\"")? + connus.oeuvres + max(0 sum(values(comptes)) - connus.attendues)
+    artistes: connus.artistes
+    salles: lu("<strong>(\\d+)</strong><span>salles en 3D")?
+    musees: len(comptes)
+  })
+end

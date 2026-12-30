@@ -9,7 +9,7 @@ langues = [["fr" "Français"] ["en" "English"] ["es" "Español"]]
 site_url = unwrap_or(env("SITE_URL") "http://localhost:3000")
 
 depot = "https://github.com/maxlestage/ARTEON-Instagram-Tool"
-musee = "https://github.com/maxlestage/ARTEON"
+musee = "https://maxlestage.github.io/ARTEON"
 instagram = "https://www.instagram.com/arteon.virtuel/"
 ## La page de GitHub où le bouton « Run workflow » lance une publication.
 preparer = depot + "/actions/workflows/preparer.yml"
@@ -54,10 +54,3 @@ fn affiche(o) = do
     tailles: [taille(accroche 54 1000) taille(o.fr.titre 34 880) taille(detail 24 880)]
   }
 end
-
-chiffres = [
-  [cartes.nombre(reglages.expositions) "expositions"]
-  [cartes.nombre(reglages.oeuvres) "œuvres"]
-  [cartes.nombre(reglages.artistes) "artistes"]
-  [cartes.nombre(reglages.salles) "salles en 3D"]
-]

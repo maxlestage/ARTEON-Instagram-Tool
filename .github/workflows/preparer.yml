@@ -1,4 +1,4 @@
-# Chaque matin : sept œuvres au hasard, leurs images, la légende et la story, prêtes à être
+# Chaque matin : sept œuvres au hasard parmi toutes celles d'ARTEON, leurs images, la légende et la story, prêtes à être
 # publiées à la main. Tout est montré sur la page « Du jour » du site.
 #
 # Depuis un téléphone, pour une autre série : Actions, « Préparer la publication », « Run workflow ».
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       oeuvres:
-        description: "Œuvres choisies (vide : au hasard). Exemple : van-gogh/nuit-etoilee, klimt/baiser"
+        description: "Œuvres choisies (vide : au hasard). Exemple : van-gogh/nuit-etoilee, versailles/Q136768178"
         type: string
         default: ""
   schedule:
@@ -60,6 +60,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             expositions
+            outils/monde
             public/tableaux
       - if: steps.historique.outputs.tirer
         uses: ./.github/actions/rythme

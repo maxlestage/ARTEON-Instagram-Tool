@@ -39,7 +39,7 @@ end
 
 test "l'affiche du site suit l'image publiée : ni chiffres, ni « Ce soir », ni adresse"
   page = client.get("/").body
-  for texte in ["Un musée virtuel en 3D" "<p class=\"a-accroche\"" "166\u{202f}904" "50\u{202f}838" "salles en 3D"] do
+  for texte in ["Un musée virtuel en 3D" "<p class=\"a-accroche\"" "899\u{202f}917" "69\u{202f}163" "salles en 3D" "musées du monde"] do
     assert(contains(page texte) texte)
   end
   for lang in ["/" "/en/" "/es/"] do assert(not contains(client.get(lang).body "Ce soir") lang) end

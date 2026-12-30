@@ -262,7 +262,7 @@ compteurs = [
   [".rouleaux" "display:flex;font-size:clamp(2.9rem,14vw,3.6rem);font-weight:750;letter-spacing:-.04em;line-height:1.1;height:1.1em;overflow:clip;font-variant-numeric:tabular-nums"]
   [".rouleau" "display:grid;height:max-content;transform:translateY(calc(var(--d)*-10%))"]
   [".rouleau i" "font-style:normal;height:1.1em"]
-  [".fine" "width:.18em"]
+  [".fine" "min-width:.18em"]
 ]
 
 manege = [

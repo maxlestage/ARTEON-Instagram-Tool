@@ -1,0 +1,42 @@
+# Les chiffres d'ARTEON : ceux de la dernière série préparée, les mêmes que sur l'accueil du
+# musée. La page part de ceux qu'elle connaît, puis demande les derniers.
+
+type Message = Recus(resultat)
+
+noms = ["expositions" "oeuvres" "artistes" "salles" "musees"]
+couleurs = ["var(--bleu)" "var(--jaune)" "var(--rouge)" "var(--vert)" "#d9742b"]
+
+fn init(props) = with_effects(props [fetch_json("{props.adresse}/chiffres.json" Recus)])
+
+fn _bons(lus) = all(noms fn(n) = match get(lus n)
+  Some(v) -> type_of(v) == "Int" and v > 0
+  None -> false
+end)
+
+fn update(etat message) = match message
+  Recus(Ok(lus)) if _bons(lus) -> {..etat chiffres: lus}
+  _ -> etat
+end
+
+## 899917 devient « 899 917 » en français, « 899,917 » en anglais, « 899.917 » en espagnol.
+fn ecrire(n langue) = do
+  t = text(n)
+  signe = if langue == "en" then "," else if langue == "es" then "." else "\u{202f}"
+  if len(t) <= 3 then t else ecrire(n // 1000 langue) + signe + slice(t len(t) - 3 len(t))
+end
+
+## Un nombre dont chaque chiffre roule jusqu'à sa place.
+fn _rouleaux(nombre) = div({class: "rouleaux" "aria-hidden": "true"} (chars(nombre) |> map(fn(c) = if is_digit(c)
+  then span({class: "rouleau" style: {"--d": c}} (0..9 |> map(fn(n) = h("i" [text(n)]))))
+  else span({class: "fine"} (if c == "\u{202f}" then [] else [c])))))
+
+fn view(etat) = ul({class: "compteurs"} (noms |> enumerate |> map(fn([i nom]) = do
+  nombre = ecrire(unwrap(get(etat.chiffres nom)) etat.langue)
+  li({class: "compteur" style: {"--c": couleurs[i]}} [
+    span({class: "lire"} [nombre])
+    _rouleaux(nombre)
+    p([unwrap(get(etat.textes nom))])
+  ])
+end)))
+
+component = {name: "chiffres" init update view}

@@ -5,6 +5,7 @@ use icones
 use mise_en_page
 use client/tirage
 use client/manege
+use client/chiffres
 
 fn _affiche(o) = tirage.affiche(commun.affiche(o) commun.reglages.surtitre)
 
@@ -100,9 +101,9 @@ fn _etapes(t) = do
       ))
     ol({class: "pile"} [
       _etape(0 t("Il tire au sort" "It draws lots" "Sortea") t(
-        "Sept œuvres de sept artistes différents, prises dans toutes les expositions. Celles déjà proposées ne reviennent qu'une fois toutes les autres passées."
-        "Seven works by seven different artists, taken from every exhibition. Works already offered only come back once all the others have been shown."
-        "Siete obras de siete artistas distintos, de todas las exposiciones. Las ya propuestas solo vuelven cuando han pasado todas las demás."
+        "Sept œuvres de sept artistes différents, dans sept musées : le Louvre, le Rijksmuseum, le Met… et les expositions d'ARTEON. Une œuvre déjà proposée ne revient pas."
+        "Seven works by seven different artists, in seven museums: the Louvre, the Rijksmuseum, the Met… and ARTEON's exhibitions. A work already offered does not come back."
+        "Siete obras de siete artistas distintos, en siete museos: el Louvre, el Rijksmuseum, el Met… y las exposiciones de ARTEON. Una obra ya propuesta no vuelve."
       ) div({class: "casier"} (slice(commun.oeuvres 7 19) |> enumerate |> map(fn([i o]) = vignette(ordre[i] - 7 o)))))
       _etape(1 t("Il dessine les images" "It designs the images" "Dibuja las imágenes") t(
         "Le logo, le titre, l'œuvre entière dans sa carte blanche et son cartel : toujours la même mise en page."
@@ -129,29 +130,27 @@ fn _etapes(t) = do
   ])])
 end
 
-## Un nombre dont chaque chiffre roule jusqu'à sa place.
-fn _rouleaux(nombre) = div({class: "rouleaux" "aria-hidden": "true"} (chars(nombre) |> map(fn(c) = if is_digit(c)
-  then span({class: "rouleau" style: {"--d": c}} (0..9 |> map(fn(n) = h("i" [text(n)]))))
-  else span({class: "fine"}))))
-
-fn _chiffres(t) = do
-  noms = [t("expositions" "exhibitions" "exposiciones") t("œuvres" "works" "obras") t("artistes" "artists" "artistas") t("salles en 3D" "rooms in 3D" "salas en 3D")]
-  couleurs = ["var(--bleu)" "var(--jaune)" "var(--rouge)" "var(--vert)"]
-  section([div({class: "large"} [
-    _intro(
-      t("Un musée derrière chaque image" "A museum behind every image" "Un museo detrás de cada imagen")
-      t(
-        "Les œuvres viennent d'ARTEON, un musée virtuel en 3D."
-        "The works come from ARTEON, a virtual museum in 3D."
-        "Las obras vienen de ARTEON, un museo virtual en 3D."
-      ))
-    ul({class: "compteurs"} (commun.chiffres |> enumerate |> map(fn([i [n _]]) = li({class: "compteur" style: {"--c": couleurs[i]}} [
-      span({class: "lire"} [n])
-      _rouleaux(n)
-      p([noms[i]])
-    ]))))
-  ])])
-end
+fn _chiffres(t lang) = section([div({class: "large"} [
+  _intro(
+    t("Tout le musée derrière chaque image" "The whole museum behind every image" "Todo el museo detrás de cada imagen")
+    t(
+      "L'outil tire au sort dans les mêmes œuvres que le site et l'application ARTEON : ses expositions en 3D et les collections libres de droits des musées du monde."
+      "The tool draws from the same works as the ARTEON site and app: its 3D exhibitions and the free collections of the world's museums."
+      "La herramienta sortea entre las mismas obras que el sitio y la aplicación ARTEON: sus exposiciones en 3D y las colecciones libres de derechos de los museos del mundo."
+    ))
+  island(chiffres.component {
+    adresse: commun.serie
+    langue: lang
+    chiffres: select_keys(commun.reglages ["expositions" "oeuvres" "artistes" "salles" "musees"])
+    textes: {
+      expositions: t("expositions" "exhibitions" "exposiciones")
+      oeuvres: t("œuvres" "works" "obras")
+      artistes: t("artistes" "artists" "artistas")
+      salles: t("salles en 3D" "rooms in 3D" "salas en 3D")
+      musees: t("musées du monde" "museums of the world" "museos del mundo")
+    }
+  })
+])])
 
 fn _manege(t lang) = section({class: "nuit" "aria-label": t("Le manège" "The carousel" "El carrusel")} [div({class: "large"} [
   _intro(
@@ -287,5 +286,5 @@ fn page_accueil(lang) = do
       author: {"@type": "Person" name: "Maxime Nathan Lestage"}
       offers: {"@type": "Offer" price: "0" priceCurrency: "EUR"}
     }
-  } [_ouverture(t lang) _defile() _tirage(t lang) _etapes(t) _chiffres(t) _manege(t lang) _telephone(t lang) _installer(t) _questions(t)])
+  } [_ouverture(t lang) _defile() _tirage(t lang) _etapes(t) _chiffres(t lang) _manege(t lang) _telephone(t lang) _installer(t) _questions(t)])
 end

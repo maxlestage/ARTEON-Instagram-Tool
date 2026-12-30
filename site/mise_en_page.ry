@@ -100,8 +100,9 @@ fn _pied(lang actuel) = do
         ])
         _colonne(t("Le musée" "The museum" "El museo") [
           ["Instagram" commun.instagram]
-          [t("Le projet ARTEON" "The ARTEON project" "El proyecto ARTEON") commun.musee]
-          [t("Les expositions" "The exhibitions" "Las exposiciones") commun.musee + "/tree/master/expositions"]
+          [t("Le projet ARTEON" "The ARTEON project" "El proyecto ARTEON") commun.musee + "/"]
+          [t("Les expositions" "The exhibitions" "Las exposiciones") commun.musee + "/#expositions"]
+          [t("Les musées du monde" "The museums of the world" "Los museos del mundo") commun.musee + "/collections/"]
         ])
         _colonne(t("Fait avec" "Made with" "Hecho con") [
           ["Rythme" "https://maxlestage.github.io/Rythme/"]

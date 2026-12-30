@@ -1,4 +1,5 @@
-# L'outil Instagram d'ARTEON : 7 œuvres au hasard, avec leur description et leur artiste.
+# L'outil Instagram d'ARTEON : 7 œuvres au hasard, avec leur description et leur artiste,
+# parmi toutes celles du site et de l'application : les expositions et les musées du monde.
 # Il prépare les images, la légende et la story ; la publication se fait à la main.
 #
 #   rythme outil/arteon.ry tirer --arteon=../ARTEON --publications=publications
@@ -6,6 +7,7 @@
 # Le mode d'emploi, depuis un téléphone, est dans README.md.
 
 use oeuvres
+use monde
 use legende
 use cartes
 
@@ -39,7 +41,13 @@ fn tirer(o)
   deja = _lire_json("{publications}/historique.json" []) |> flat_map(fn(p) = p.oeuvres |> map(fn(x) = x.id))
   voulues = _liste(_option(o "oeuvres" ""))
   if len(voulues) > 10 then return Err("--oeuvres : 10 œuvres au plus")
-  choix = if is_empty(voulues) then oeuvres.tirer(toutes deja nombre) else oeuvres.choisir(toutes unique(voulues))?
+  images = temp_folder()?
+  musees = unwrap_or(monde.plan(arteon) [])
+  comptes = monde.etats(musees)
+  create_folder(publications)?
+  _compter(publications comptes)?
+  choix = if is_empty(voulues) then _completer(monde.tirer(musees comptes toutes deja nombre images) toutes deja nombre)
+    else unique(voulues) |> map(fn(id) = _choisir(toutes musees comptes id images)) |> all_ok?
   if is_empty(choix) then return Err("aucune œuvre à tirer")
 
   nom = _aujourdhui()
@@ -48,7 +56,7 @@ fn tirer(o)
   fiches = []
   for [i oeuvre] in enumerate(choix) do
     fichier = "{nom}/{i + 1}.jpg"
-    cartes.dessiner(oeuvre "{arteon}/{oeuvre.image}" "{publications}/{fichier}")?
+    cartes.dessiner(oeuvre oeuvre.fichier "{publications}/{fichier}")?
     fiches = push(fiches {
       id: oeuvre.id
       titre: oeuvre.fr.titre
@@ -59,15 +67,41 @@ fn tirer(o)
   end
   legendes = oeuvres.langues |> map(fn(l) = [l legende.publication(choix l)]) |> from_entries
   histoire = if len(choix) == 7 then "{nom}/story.jpg" else ""
-  if histoire != "" then cartes.story(choix |> map(fn(x) = {source: "{arteon}/{x.image}" artiste: x.fr.artiste}) "{publications}/{histoire}")?
+  if histoire != "" then cartes.story(choix |> map(fn(x) = {source: x.fichier artiste: x.fr.artiste}) "{publications}/{histoire}")?
   _ecrire_json("{publications}/tirage.json" {
     date: nom
     oeuvres: fiches
     legendes: legendes
     story: histoire
   })?
+  _ = run(["rm" "-rf" images])
   _retenir(publications nom fiches)?
   Ok(_resume(fiches legendes.fr))
+end
+
+## Quand trop de musées ne répondent pas, les expositions complètent.
+fn _completer(choix toutes deja nombre)
+  if len(choix) >= nombre then return choix
+  artistes = choix |> map(fn(o) = o.fr.artiste)
+  choix + oeuvres.tirer(toutes |> reject(fn(o) = contains(artistes o.fr.artiste)) deja nombre - len(choix))
+end
+
+fn _choisir(toutes musees comptes id images) = match find(toutes fn(o) = o.id == id)
+  Some(o) -> Ok(o)
+  None -> monde.chercher(musees comptes id images)
+end
+
+## Les chiffres du musée, pour le site : ceux de l'accueil d'ARTEON. S'il ne répond pas, ceux de
+## la veille restent.
+fn _compter(publications comptes)
+  if is_empty(comptes) then return Ok(())
+  match monde.chiffres(comptes)
+    Ok(c) -> _ecrire_json("{publications}/chiffres.json" c)
+    Err(e) -> do
+      print_error("chiffres : {e}")
+      Ok(())
+    end
+  end
 end
 
 fn _resume(fiches texte) = do

@@ -1,0 +1,111 @@
+# Les mots des musées, qui écrivent en anglais, dans les trois langues du compte.
+
+## Les techniques : la première dont un mot se trouve dans la fiche. Les plus précises d'abord.
+techniques = [
+  ["illuminat" ["Enluminure" "Illumination" "Iluminación"]]
+  ["stained glass" ["Vitrail" "Stained glass" "Vidriera"]]
+  ["mezzotint|mezzotinte" ["Manière noire" "Mezzotint" "Mezzotinta"]]
+  ["aquatint|akvatinte" ["Aquatinte" "Aquatint" "Aguatinta"]]
+  ["drypoint" ["Pointe sèche" "Drypoint" "Punta seca"]]
+  ["etching|ets|radering|etsen" ["Eau-forte" "Etching" "Aguafuerte"]]
+  ["wood engraving|woodcut|woodblock|wood block|xylografi|træsnit|houtsnede" ["Gravure sur bois" "Woodcut" "Grabado en madera"]]
+  ["linocut" ["Linogravure" "Linocut" "Linograbado"]]
+  ["chromolithograph\\w*" ["Chromolithographie" "Chromolithograph" "Cromolitografía"]]
+  ["lithograph\\w*|litografi|steendruk" ["Lithographie" "Lithograph" "Litografía"]]
+  ["photogravure" ["Photogravure" "Photogravure" "Fotograbado"]]
+  ["engraving|engravings|kobberstik|stålstik|gravure" ["Gravure" "Engraving" "Grabado"]]
+  ["daguerreotype" ["Daguerréotype" "Daguerreotype" "Daguerrotipo"]]
+  ["cyanotype" ["Cyanotype" "Cyanotype" "Cianotipia"]]
+  ["albumen" ["Photographie, tirage albuminé" "Photograph, albumen print" "Fotografía a la albúmina"]]
+  ["gelatin silver" ["Photographie argentique" "Gelatin silver print" "Fotografía a la gelatina de plata"]]
+  ["platinum print" ["Photographie, tirage au platine" "Platinum print" "Fotografía al platino"]]
+  ["photograph\\w*|foto|fotografi|carte-de-visite|glass plate negative" ["Photographie" "Photograph" "Fotografía"]]
+  ["poster" ["Affiche" "Poster" "Cartel"]]
+  ["fresco|wall painting|mural" ["Peinture murale" "Wall painting" "Pintura mural"]]
+  ["oil on canvas" ["Huile sur toile" "Oil on canvas" "Óleo sobre lienzo"]]
+  ["oil on (?:\\w+ )?(?:panel|wood)" ["Huile sur bois" "Oil on panel" "Óleo sobre tabla"]]
+  ["oil|oil paint|olie" ["Peinture à l'huile" "Oil painting" "Pintura al óleo"]]
+  ["gouache" ["Gouache" "Gouache" "Gouache"]]
+  ["watercolou?r\\w*|akvarel|aquarel" ["Aquarelle" "Watercolour" "Acuarela"]]
+  ["tempera" ["Peinture à la détrempe" "Tempera painting" "Pintura al temple"]]
+  ["pastel" ["Pastel" "Pastel" "Pastel"]]
+  ["charcoal" ["Dessin au fusain" "Charcoal drawing" "Dibujo al carboncillo"]]
+  ["chalk|crayon" ["Dessin à la craie" "Chalk drawing" "Dibujo a la tiza"]]
+  ["graphite|pencil" ["Dessin au crayon" "Pencil drawing" "Dibujo a lápiz"]]
+  ["hanging scroll|handscroll" ["Rouleau peint" "Painted scroll" "Rollo pintado"]]
+  ["pen and ink|pen and \\w+ ink|ink on paper" ["Dessin à l'encre" "Ink drawing" "Dibujo a tinta"]]
+  ["miniature" ["Miniature" "Miniature" "Miniatura"]]
+  ["painting|paintings|maleri" ["Peinture" "Painting" "Pintura"]]
+  ["drawing|drawings|sketch|tegning" ["Dessin" "Drawing" "Dibujo"]]
+  ["tapestry|tapestries" ["Tapisserie" "Tapestry" "Tapiz"]]
+  ["embroider\\w*" ["Broderie" "Embroidery" "Bordado"]]
+  ["porcelain" ["Porcelaine" "Porcelain" "Porcelana"]]
+  ["faience|earthenware" ["Faïence" "Earthenware" "Loza"]]
+  ["stoneware" ["Grès" "Stoneware" "Gres"]]
+  ["terracotta|terra cotta" ["Terre cuite" "Terracotta" "Terracota"]]
+  ["ceramic|ceramics" ["Céramique" "Ceramic" "Cerámica"]]
+  ["bronze" ["Bronze" "Bronze" "Bronce"]]
+  ["marble" ["Marbre" "Marble" "Mármol"]]
+  ["plaster" ["Plâtre" "Plaster" "Yeso"]]
+  ["ivory" ["Ivoire" "Ivory" "Marfil"]]
+  ["medal|medals|penning" ["Médaille" "Medal" "Medalla"]]
+  ["silver" ["Argent" "Silver" "Plata"]]
+  ["gold" ["Or" "Gold" "Oro"]]
+  ["enamel|enamels" ["Émail" "Enamel" "Esmalte"]]
+  ["sculpture|statue|bust|relief|skulptur" ["Sculpture" "Sculpture" "Escultura"]]
+  ["glass" ["Verre" "Glass" "Vidrio"]]
+  ["silk" ["Soie" "Silk" "Seda"]]
+  ["textile|cotton|linen|wool" ["Textile" "Textile" "Textil"]]
+  ["print|prints|grafik" ["Estampe" "Print" "Estampa"]]
+  ["furniture|chair|mahogany|walnut|oak" ["Bois" "Wood" "Madera"]]
+]
+
+## Ce qui est plat : sa reproduction est du domaine public, comme l'œuvre elle-même.
+plat = "painting|drawing|print|engraving|etching|woodcut|lithograph|chromolithograph|photograph|watercolou?r|pastel|gouache|illumination|mezzotint|aquatint|drypoint|sketch|poster|fresco"
+
+## Ce que Wikidata note, et qu'une légende n'a pas besoin de dire.
+tus = ["nudité" "nudity" "desnudo" "desnudez" "homme" "man" "hombre"]
+
+## Un nom qui n'est pas celui de l'artiste : un élève, une copie, une attribution.
+incertain = "^(?:unknown|unidentified|anonymous|anonym|anoniem|anonymus|ubekendt|onbekend|various|follower|followers|circle|school|workshop|studio|after|copy|copies|attributed|manner|style|imitator|formerly|possibly|probably|artist|maker|naar|toegeschreven|artiste inconnu)\\b|\\b(?:attributed to|circle of|follower of|workshop of|school of|after)\\b"
+
+pays = {
+  "Allemagne": ["Germany" "Alemania"]
+  "Argentine": ["Argentina" "Argentina"]
+  "Arménie": ["Armenia" "Armenia"]
+  "Australie": ["Australia" "Australia"]
+  "Autriche": ["Austria" "Austria"]
+  "Belgique": ["Belgium" "Bélgica"]
+  "Brésil": ["Brazil" "Brasil"]
+  "Canada": ["Canada" "Canadá"]
+  "Chine": ["China" "China"]
+  "Cuba": ["Cuba" "Cuba"]
+  "Danemark": ["Denmark" "Dinamarca"]
+  "Espagne": ["Spain" "España"]
+  "Estonie": ["Estonia" "Estonia"]
+  "Finlande": ["Finland" "Finlandia"]
+  "France": ["France" "Francia"]
+  "Hongrie": ["Hungary" "Hungría"]
+  "Irlande": ["Ireland" "Irlanda"]
+  "Italie": ["Italy" "Italia"]
+  "Japon": ["Japan" "Japón"]
+  "Mexique": ["Mexico" "México"]
+  "Norvège": ["Norway" "Noruega"]
+  "Nouvelle-Zélande": ["New Zealand" "Nueva Zelanda"]
+  "Pays-Bas": ["Netherlands" "Países Bajos"]
+  "Pologne": ["Poland" "Polonia"]
+  "Royaume-Uni": ["United Kingdom" "Reino Unido"]
+  "Russie": ["Russia" "Rusia"]
+  "Slovaquie": ["Slovakia" "Eslovaquia"]
+  "Suisse": ["Switzerland" "Suiza"]
+  "Suède": ["Sweden" "Suecia"]
+  "Taïwan": ["Taiwan" "Taiwán"]
+  "Tchéquie": ["Czechia" "Chequia"]
+  "États-Unis": ["United States" "Estados Unidos"]
+}
+
+phrases = {
+  fr: {sujet: "On y voit : " genre: "Genre : " mouvement: "Mouvement : " artiste: "L'artiste : " vers: "vers " avant: " av. J.-C."}
+  en: {sujet: "It shows: " genre: "Genre: " mouvement: "Movement: " artiste: "The artist: " vers: "c. " avant: " BC"}
+  es: {sujet: "Se ve: " genre: "Género: " mouvement: "Movimiento: " artiste: "El artista: " vers: "h. " avant: " a. C."}
+}
