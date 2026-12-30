@@ -300,7 +300,7 @@ fn _phrases(o su langue) = do
   [
     _phrase("" [_technique(o langue) mesures] |> filter(fn(t) = t != "") |> join(", "))
     _phrase(p.sujet sujet)
-    _phrase(p.genre genre)
+    _phrase(p.genre if genre == mouvement then "" else genre)
     _phrase(p.mouvement mouvement)
     _phrase(p.artiste complet)
   ] |> filter(fn(t) = t != "")
@@ -315,7 +315,9 @@ fn _collection(m langue) = do
     Some(noms) -> noms[rangs[langue] - 1]
     None -> pays
   end
-  if lieu == "" or contains(lower(m.nom) lower(lieu)) then m.nom else "{m.nom}, {lieu}"
+  # « Rijksmuseum – arts graphiques et objets » : le musée seul.
+  nom = split(m.nom " – ")[0]
+  if lieu == "" or contains(lower(nom) lower(lieu)) then nom else "{nom}, {lieu}"
 end
 
 fn _traduire(o m su langue) = do

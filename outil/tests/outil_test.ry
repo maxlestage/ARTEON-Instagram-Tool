@@ -105,7 +105,7 @@ end
 champs = {id: "0" titre: "1" artiste: "2" ne: "3" mort: "4" annee: "5" fin: "6" type: "7" technique: "8" image: "9" date: "5"}
 
 fn _musee(cle dossier) = {
-  cle: cle nom: "Musée {upper(cle)}" ville: "Ville {cle}, Suisse" licence: "CC0" liste: ""
+  cle: cle nom: "Musée {upper(cle)} – estampes" ville: "Ville {cle}, Suisse" licence: "CC0" liste: ""
   champs: champs exige: ["image"] vignette: "file://{dossier}/\{image\}" grande: "file://{dossier}/\{image\}"
   lots: ["file://{dossier}/{cle}-\{offset\}.json"] par_page: 2 etat: "file://{dossier}/etat.json" lien: "https://www.wikidata.org/wiki/\{id\}"
 }
@@ -154,7 +154,7 @@ test "tire dans les musées du monde, avec les textes de Wikidata"
   assert(len(du_monde) >= 6 "les musées du monde")
   assert_eq(len(unique(du_monde |> map(fn(o) = split(o.id "/")[0]))) len(du_monde))
   assert(all(du_monde fn(o) = ends_with(o.id "0") or ends_with(o.id "3")) "ni protégée, ni trop petite")
-  assert(contains(tirage.legendes.fr "Peinture à l'huile, 60 × 80 cm. On y voit : un lac. L'artiste : peintre suisse (1800–1870). Musée") tirage.legendes.fr)
+  assert(contains(tirage.legendes.fr "Peinture à l'huile, 60 × 80 cm. On y voit : un lac. L'artiste : peintre suisse (1800–1870). Musée ") and not contains(tirage.legendes.fr "estampes") tirage.legendes.fr)
   assert(contains(tirage.legendes.en "It shows: a lake. The artist: Swiss painter (1800–1870).") tirage.legendes.en)
   # 600 dans les expositions, 1000 comptées, et 32 annoncées contre 20 lors du compte.
   assert_eq(_json("{dossier}/p/chiffres.json") {expositions: 60 oeuvres: 1612 artistes: 50 salles: 288 musees: 8})
