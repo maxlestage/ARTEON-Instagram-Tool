@@ -1,0 +1,402 @@
+[
+  {
+    "date": "2027-01-01-064337",
+    "oeuvres": [
+      {
+        "id": "wallace/Q106772663",
+        "titre": "The Virgin and Child",
+        "artiste": "Maître de la Légende de sainte Marie-Madeleine"
+      },
+      {
+        "id": "van-gogh/Q19836182",
+        "titre": "Portrait of a One-Eyed Man",
+        "artiste": "Vincent van Gogh"
+      },
+      {
+        "id": "dublin/Q77950364",
+        "titre": "Portrait of Sir George Wright, 2nd Baronet (c.1770-1812)",
+        "artiste": "Robert Fagan"
+      },
+      {
+        "id": "barnes/Q28128856",
+        "titre": "Harvesters",
+        "artiste": "Jules Pascin"
+      },
+      {
+        "id": "pouchkine/Q50324331",
+        "titre": "Portrait of a Man",
+        "artiste": "Antoine van Dyck"
+      },
+      {
+        "id": "liverpool/Q119084148",
+        "titre": "Bethlehem",
+        "artiste": "Edward Lear"
+      },
+      {
+        "id": "tate/Q7735910",
+        "titre": "The Gate of Calais",
+        "artiste": "William Hogarth"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-31-140939",
+    "oeuvres": [
+      {
+        "id": "berlin/Q107439410",
+        "titre": "Still life with sliced herring",
+        "artiste": "Cornelis Mahu"
+      },
+      {
+        "id": "walters-objets/95.765",
+        "titre": "Sugawara denju tenarai kagami",
+        "artiste": "Utagawa Toyokuni III"
+      },
+      {
+        "id": "yale-britannique/Q23699636",
+        "titre": "Evelyn Marshall Field (Mrs. Marshall Field III)",
+        "artiste": "William Orpen"
+      },
+      {
+        "id": "washington-estampes/97199",
+        "titre": "Title Page for B. De Los Rios, De Hierarchia Mariana Libri Sex",
+        "artiste": "Cornelis Galle II"
+      },
+      {
+        "id": "prague/Q117213779",
+        "titre": "Psyche",
+        "artiste": "Antonín Hudeček"
+      },
+      {
+        "id": "getty/Q20184860",
+        "titre": "Allégorie de la Peinture",
+        "artiste": "Frans van Mieris l'Ancien"
+      },
+      {
+        "id": "portraits-londres/Q28049047",
+        "titre": "Sir John Soane",
+        "artiste": "John Jackson"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-30-121733",
+    "oeuvres": [
+      {
+        "id": "budapest/Q134465619",
+        "titre": "Twilight (Sisters)",
+        "artiste": "József Borsos"
+      },
+      {
+        "id": "louvre/Q107291429",
+        "titre": "Saint Jean-Baptiste dans le désert",
+        "artiste": "Georges de La Tour"
+      },
+      {
+        "id": "dresde/Q50323311",
+        "titre": "The Annunciation to the Shepherds",
+        "artiste": "Jacopo Bassano"
+      },
+      {
+        "id": "mauritshuis/Q15991785",
+        "titre": "The Messenger",
+        "artiste": "Jan Verkolje"
+      },
+      {
+        "id": "saint-louis/Q139915957",
+        "titre": "Daniel Interpreting to Belshazzar the Writing on the Wall",
+        "artiste": "Benjamin West"
+      },
+      {
+        "id": "rijks/200332963",
+        "titre": "Gezicht op Amalfi",
+        "artiste": "Ernest Eléonor Pierre Lamy"
+      },
+      {
+        "id": "cooper-hewitt/120175",
+        "titre": "Trial proof: Portrait of Henry van Dyck",
+        "artiste": "Walter Appleton Clark"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-30-091141",
+    "oeuvres": [
+      {
+        "id": "philadelphie/Q20810156",
+        "titre": "Saint Mary of Egypt in the Desert",
+        "artiste": "David Teniers le Jeune"
+      },
+      {
+        "id": "boston/Q20537814",
+        "titre": "Italian Peasant Boy",
+        "artiste": "Antonio Mancini"
+      },
+      {
+        "id": "mia/62468",
+        "titre": "Maiko",
+        "artiste": "Yamamura Kōka (Toyonari)"
+      },
+      {
+        "id": "haarlem/Q17523958",
+        "titre": "Vanité",
+        "artiste": "Adriaen van Nieulandt"
+      },
+      {
+        "id": "tokyo/Q62382760",
+        "titre": "Nakayama Tomisaburō I as Ohisa, wife of Sazanami Tatsugorō, actually Teriha, the younger sister of Abe Sadatō",
+        "artiste": "Sharaku"
+      },
+      {
+        "id": "getty-ouvert/106GPY",
+        "titre": "Lion at Zoo",
+        "artiste": "Thomas James Dixon"
+      },
+      {
+        "id": "lyon/Q120539109",
+        "titre": "La Rébellion lyonnaise terrassée par le génie de la Liberté",
+        "artiste": "Philippe-Auguste Hennequin"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-30-060406",
+    "oeuvres": [
+      {
+        "id": "geants-xxe/la-convalescente",
+        "titre": "La Convalescente",
+        "artiste": "Gwen John"
+      },
+      {
+        "id": "arts-islam/tapis-ottoman-arcades",
+        "titre": "Tapis à trois arcades",
+        "artiste": "Empire ottoman"
+      },
+      {
+        "id": "gauguin/manao-tupapau",
+        "titre": "Manaò tupapaú (L'esprit des morts veille)",
+        "artiste": "Paul Gauguin"
+      },
+      {
+        "id": "ceramiques/vase-portland",
+        "titre": "Vase Portland",
+        "artiste": "Josiah Wedgwood"
+      },
+      {
+        "id": "geants-xxe/le-musicien",
+        "titre": "Le Musicien",
+        "artiste": "Louis Marcoussis"
+      },
+      {
+        "id": "symbolisme/caresses",
+        "titre": "Des caresses",
+        "artiste": "Fernand Khnopff"
+      },
+      {
+        "id": "renoir/danse-campagne",
+        "titre": "Danse à la campagne",
+        "artiste": "Pierre-Auguste Renoir"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-30-060030",
+    "oeuvres": [
+      {
+        "id": "verreries/gobelet-reticello",
+        "titre": "Gobelet en verre filigrané (vetro a reticello)",
+        "artiste": "Venise, verreries de Murano"
+      },
+      {
+        "id": "realisme/olympia",
+        "titre": "Olympia",
+        "artiste": "Édouard Manet"
+      },
+      {
+        "id": "street-art/griffon-pompei",
+        "titre": "Griffon sur un entablement",
+        "artiste": "Rome impériale"
+      },
+      {
+        "id": "espagne-ameriques/tandem",
+        "titre": "Ramon Casas et Pere Romeu en tandem",
+        "artiste": "Ramon Casas"
+      },
+      {
+        "id": "realisme/classe-de-danse",
+        "titre": "La Classe de danse",
+        "artiste": "Edgar Degas"
+      },
+      {
+        "id": "peinture-russe/haleurs-volga",
+        "titre": "Les Haleurs de la Volga",
+        "artiste": "Ilia Répine"
+      },
+      {
+        "id": "smithsonian/gross-clinic",
+        "titre": "The Gross Clinic (La Clinique du docteur Gross)",
+        "artiste": "Thomas Eakins"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-29-154913",
+    "oeuvres": [
+      {
+        "id": "expressionnisme/montagnes-collioure",
+        "titre": "Montagnes à Collioure",
+        "artiste": "André Derain"
+      },
+      {
+        "id": "geants-xxe/lipchitz",
+        "titre": "Jacques et Berthe Lipchitz",
+        "artiste": "Amedeo Modigliani"
+      },
+      {
+        "id": "romantisme/cauchemar",
+        "titre": "Le Cauchemar",
+        "artiste": "Johann Heinrich Füssli"
+      },
+      {
+        "id": "renaissance-nord/autoportrait-durer",
+        "titre": "Autoportrait à la pelisse",
+        "artiste": "Albrecht Dürer"
+      },
+      {
+        "id": "velos/souplette",
+        "titre": "Bicyclette « La Souplette »",
+        "artiste": "Fabricants de cycles anonymes"
+      },
+      {
+        "id": "monet/impression-soleil-levant",
+        "titre": "Impression, soleil levant",
+        "artiste": "Claude Monet"
+      },
+      {
+        "id": "smithsonian/gulf-stream",
+        "titre": "The Gulf Stream",
+        "artiste": "Winslow Homer"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-28-105810",
+    "oeuvres": [
+      {
+        "id": "abstraction/tour-eiffel-rouge",
+        "titre": "La Tour Eiffel rouge",
+        "artiste": "Robert Delaunay"
+      },
+      {
+        "id": "renaissance/tempete",
+        "titre": "La Tempête",
+        "artiste": "Giorgione"
+      },
+      {
+        "id": "mode-costume/robe-a-crinoline",
+        "titre": "Robe de bal à crinoline",
+        "artiste": "Couturières anonymes"
+      },
+      {
+        "id": "architecture/colisee",
+        "titre": "Vue de l'amphithéâtre Flavien, dit le Colisée (Vues de Rome)",
+        "artiste": "Giovanni Battista Piranesi"
+      },
+      {
+        "id": "arts-decoratifs/vase-des-binelles",
+        "titre": "Vase des Binelles",
+        "artiste": "Hector Guimard"
+      },
+      {
+        "id": "robes/robe-de-bal-worth",
+        "titre": "Robe de bal aux épis de blé",
+        "artiste": "Maison Worth"
+      },
+      {
+        "id": "armes-armures/casque-sutton-hoo",
+        "titre": "Casque de Sutton Hoo",
+        "artiste": "Royaume d'Est-Anglie"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-28-105303",
+    "oeuvres": [
+      {
+        "id": "venise/noces-de-cana",
+        "titre": "Les Noces de Cana",
+        "artiste": "Paolo Véronèse"
+      },
+      {
+        "id": "art-contemporain/ezra-pound",
+        "titre": "Tête hiératique d'Ezra Pound",
+        "artiste": "Henri Gaudier-Brzeska"
+      },
+      {
+        "id": "peinture-russe/nuit-lune-dniepr",
+        "titre": "Nuit de lune sur le Dniepr",
+        "artiste": "Arkhip Kouïndji"
+      },
+      {
+        "id": "antiquite/statue-de-goudea",
+        "titre": "Statue de Goudéa",
+        "artiste": "Mésopotamie, époque néo-sumérienne"
+      },
+      {
+        "id": "cezanne/joueurs-cartes",
+        "titre": "Les Joueurs de cartes",
+        "artiste": "Paul Cézanne"
+      },
+      {
+        "id": "byzance/pantocrator-du-sinai",
+        "titre": "Le Christ Pantocrator du Sinaï",
+        "artiste": "Byzance"
+      },
+      {
+        "id": "expressionnisme/autoportrait-physalis",
+        "titre": "Autoportrait aux physalis",
+        "artiste": "Egon Schiele"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-28-102048",
+    "oeuvres": [
+      {
+        "id": "venise/noces-de-cana",
+        "titre": "Les Noces de Cana",
+        "artiste": "Paolo Véronèse"
+      },
+      {
+        "id": "art-contemporain/ezra-pound",
+        "titre": "Tête hiératique d'Ezra Pound",
+        "artiste": "Henri Gaudier-Brzeska"
+      },
+      {
+        "id": "peinture-russe/nuit-lune-dniepr",
+        "titre": "Nuit de lune sur le Dniepr",
+        "artiste": "Arkhip Kouïndji"
+      },
+      {
+        "id": "antiquite/statue-de-goudea",
+        "titre": "Statue de Goudéa",
+        "artiste": "Mésopotamie, époque néo-sumérienne"
+      },
+      {
+        "id": "cezanne/joueurs-cartes",
+        "titre": "Les Joueurs de cartes",
+        "artiste": "Paul Cézanne"
+      },
+      {
+        "id": "byzance/pantocrator-du-sinai",
+        "titre": "Le Christ Pantocrator du Sinaï",
+        "artiste": "Byzance"
+      },
+      {
+        "id": "expressionnisme/autoportrait-physalis",
+        "titre": "Autoportrait aux physalis",
+        "artiste": "Egon Schiele"
+      }
+    ]
+  }
+]
